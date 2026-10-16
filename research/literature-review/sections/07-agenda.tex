@@ -1,0 +1,31 @@
+\section{Next steps}\label{sec:agenda}
+
+The MVP answers the feasibility question: there is something to find. The steps below build on it,
+in order of expected payoff.
+
+\begin{enumerate}
+  \item \textbf{Measure visibility directly (G5c).} Use Arkham-labelled ETF custody addresses
+    \citep{arkham2024etf} to build daily on-chain ETF holdings. Reconcile them with issuer-reported
+    holdings. The ratio of on-chain to reported change is the visibility share. Its jump at the in-kind
+    change is a cleaner test than the exchange-flow split in Section~\ref{sec:mvp}.
+  \item \textbf{Calibration with learned weights (G5a).} Replace aggregate exchange net outflow with flows
+    split by counterparty type (exchange, custodian, ETF wallet, unlabeled) and size bucket, all signed.
+    Fit them to ETF creations with regularisation, and evaluate on later data and on held-out funds.
+    This is the full \citet{campbell2009caught} analogue.
+  \item \textbf{Label-error propagation (G5b).} Re-run the calibration under several exchange label sets
+    (Coin Metrics, Santiment, own clustering), and under deliberately corrupted labels. This measures
+    how much signing error the result can tolerate.
+  \item \textbf{Lag structure (G5d).} Align on-chain activity to the US trading session in hours rather
+    than UTC days, and estimate the distribution of the delay between creation and custody arrival per
+    fund.
+  \item \textbf{Second disclosed source (G5e).} Repeat the calibration against quarterly 13F changes in
+    ETF ownership and against corporate-treasury 8-K purchase announcements. These test whether the
+    mapping generalises beyond the ETF channel.
+  \item \textbf{Economic tests.} Once a calibrated daily index exists, test whether it predicts
+    returns or volatility, and whether it moves opposite to retail activity. Use point-in-time labels
+    only (gap G6).
+\end{enumerate}
+
+\paragraph{Data needed beyond the free tier.} Full Bitcoin transaction history: a node or BigQuery
+\texttt{crypto\_bitcoin} instead of throttled dumps. A point-in-time exchange label set (own clustering,
+or a vendor snapshot with dates). Issuer holdings files for each ETF. 13F filings from EDGAR (free).

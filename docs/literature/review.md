@@ -108,6 +108,9 @@ TradFi calibrates high-frequency trade-size proxies against low-frequency *discl
 the low-frequency disclosures exist too: 13F filings of crypto-ETF holders, ETF daily holdings, and
 corporate treasury reports (10-Q/8-K). Nobody has joined the two.
 → *Contribution:* **this looks like the strongest gap**. Calibrate on-chain size and behaviour features so they predict disclosed institutional holdings changes, then use the fitted model as a daily institutional-flow index.
+→ *Status (2026-10-16):* deep-dive and feasibility MVP in [`research/literature-review/`](../../research/literature-review/).
+Signed exchange net outflows explain daily spot-ETF creations beyond returns, volume and lagged flows, and more so
+after in-kind creations were allowed (July 2025). Unsigned size buckets do not. The gap is split there into G5a–G5e.
 
 **G6. Look-ahead bias in label-based predictability claims.**
 "Smart money" return claims (Nansen and similar) use labels assigned *after* the wallet proved

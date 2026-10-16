@@ -5,6 +5,7 @@ description = "Research toolkit for detecting institutional activity on public b
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
+    "numpy>=2.4.6",
     "polars>=1.0",
 ]
 

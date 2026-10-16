@@ -241,6 +241,8 @@ name = "onchain-inst"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "numpy", version = "2.5.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "polars" },
 ]
 
@@ -259,6 +261,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "networkx", marker = "extra == 'ml'", specifier = ">=3.3" },
+    { name = "numpy", specifier = ">=2.4.6" },
     { name = "polars", specifier = ">=1.0" },
     { name = "scikit-learn", marker = "extra == 'ml'", specifier = ">=1.5" },
 ]

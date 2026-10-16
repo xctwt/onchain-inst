@@ -1,0 +1,26 @@
+\begin{table}[htbp]\centering\small
+\caption{Unsigned size-bucket test (the CRS analogue). Absolute ETF flow on log USD transaction volume by transaction size, days $t$ and $t+1$.}\label{tab:g5-size}
+\begin{tabular}{lc}
+\toprule
+ & \makecell{$|F_t|$ on size buckets\\Santiment window} \\
+\midrule
+\texttt{absF\_lag1} & 0.167 (1.75) \\
+\texttt{absret} & 43.885 (3.39) \\
+\texttt{absret\_lag1} & -4.157 (-0.42) \\
+\texttt{log\_spot\_vol} & 0.555 (0.98) \\
+\texttt{logv\_1m\_up\_t0} & -0.531 (-0.61) \\
+\texttt{logv\_1m\_up\_t+1} & 0.544 (0.92) \\
+\texttt{logv\_100k\_1m\_t0} & -0.518 (-0.35) \\
+\texttt{logv\_100k\_1m\_t+1} & -0.083 (-0.07) \\
+\texttt{logv\_0\_100k\_t0} & 0.306 (0.15) \\
+\texttt{logv\_0\_100k\_t+1} & 1.109 (0.57) \\
+\midrule
+$N$ & 225 \\
+$R^2$ controls only & 0.189 \\
+$R^2$ with on-chain & 0.207 \\
+$\Delta R^2$ & 0.018 \\
+placebo 95th pct.\ of $\Delta R^2$ & 0.046 \\
+placebo $p$ & 0.600 \\
+\bottomrule
+\end{tabular}
+\end{table}
