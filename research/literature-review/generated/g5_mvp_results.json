@@ -405,44 +405,44 @@
     }
   },
   "C_events": {
-    "n_days": 1,
+    "n_days": 4,
     "t+0": {
       "n": {
         "inflow": 1,
-        "outflow": 0,
+        "outflow": 2,
         "quiet": 0
       },
       "share_usd_10m_up": {
         "inflow": 0.654660946095096,
-        "outflow": NaN,
+        "outflow": 0.6495110772772883,
         "quiet": NaN,
         "p_big_vs_quiet": NaN,
         "p_in_vs_out": NaN
       },
       "share_usd_1m_10m": {
         "inflow": 0.25045068842463886,
-        "outflow": NaN,
+        "outflow": 0.28292372312303005,
         "quiet": NaN,
         "p_big_vs_quiet": NaN,
         "p_in_vs_out": NaN
       },
       "log_n_10m_up": {
         "inflow": 7.051855622955894,
-        "outflow": NaN,
+        "outflow": 7.608247987559555,
         "quiet": NaN,
         "p_big_vs_quiet": NaN,
         "p_in_vs_out": NaN
       },
       "us_share_10m_up": {
         "inflow": 0.316934779029745,
-        "outflow": NaN,
+        "outflow": 0.3584585941205173,
         "quiet": NaN,
         "p_big_vs_quiet": NaN,
         "p_in_vs_out": NaN
       },
       "round_share_10m_up": {
         "inflow": 0.0008658008658008658,
-        "outflow": NaN,
+        "outflow": 0.0014925362103548534,
         "quiet": NaN,
         "p_big_vs_quiet": NaN,
         "p_in_vs_out": NaN
@@ -450,41 +450,41 @@
     },
     "t+1": {
       "n": {
-        "inflow": 0,
-        "outflow": 0,
+        "inflow": 1,
+        "outflow": 1,
         "quiet": 0
       },
       "share_usd_10m_up": {
-        "inflow": NaN,
-        "outflow": NaN,
+        "inflow": 0.6894169062632637,
+        "outflow": 0.6749175849014138,
         "quiet": NaN,
         "p_big_vs_quiet": NaN,
         "p_in_vs_out": NaN
       },
       "share_usd_1m_10m": {
-        "inflow": NaN,
-        "outflow": NaN,
+        "inflow": 0.2168357146521421,
+        "outflow": 0.2562250636602355,
         "quiet": NaN,
         "p_big_vs_quiet": NaN,
         "p_in_vs_out": NaN
       },
       "log_n_10m_up": {
-        "inflow": NaN,
-        "outflow": NaN,
+        "inflow": 7.146772179452637,
+        "outflow": 7.67693714581808,
         "quiet": NaN,
         "p_big_vs_quiet": NaN,
         "p_in_vs_out": NaN
       },
       "us_share_10m_up": {
-        "inflow": NaN,
-        "outflow": NaN,
+        "inflow": 0.3739235203432701,
+        "outflow": 0.39601554975144626,
         "quiet": NaN,
         "p_big_vs_quiet": NaN,
         "p_in_vs_out": NaN
       },
       "round_share_10m_up": {
-        "inflow": NaN,
-        "outflow": NaN,
+        "inflow": 0.0015748031496062992,
+        "outflow": 0.0013901760889712697,
         "quiet": NaN,
         "p_big_vs_quiet": NaN,
         "p_in_vs_out": NaN

@@ -58,13 +58,13 @@ bridges are tracked separately. See `src/onchain_inst/taxonomy.py` and gap G2.
 | *Are institutional investors marching into the crypto market?*, Econ Letters 2022 [snippet] | Uses 13F holdings of crypto securities, not chain data | Off-chain ground truth |
 | Kogan, Makarov, Niessner & Schoar 2024, *Are cryptos different?*, JFE [read: bibliographic only] | Retail brokerage data | Retail side of the contrast |
 | Campbell, Ramadorai & Schwartz 2009, *Caught on Tape*, JFE [read] | Infers **daily** institutional flow from trade sizes, **calibrated against quarterly 13F holdings** | **Best methodological template from TradFi.** It has no on-chain counterpart yet (G5) |
-| Lee & Radhakrishna 2000, *Inferring investor behavior*, JFM [memory] | Validates trade-size cutoffs against TORQ identity data | Same idea: test the proxy against real identities |
+| Lee & Radhakrishna 2000, *Inferring investor behavior*, JFM 3(2) [biblio; figures via Campbell et al.] | Validates trade-size cutoffs against TORQ identity data (144 NYSE stocks, 3 months). A $20k upper cutoff in small stocks: 84% of individual trades fall below it | Same idea: test the proxy against real identities |
 
 ### S6. The post-2024 institutional regime (ETFs, RWAs, stablecoins)
 | Work | Contribution | Relevance |
 |---|---|---|
 | Luo, Tinn, Ferreira Duran, Wu & Liu, *Decoding RWA Tokenized U.S. Treasuries* (arXiv 2507.14808, ICBC 2026) [read: abstract] | BUIDL/BENJI/USDY. Role inference separates institutional treasuries, arbitrage bots and retail | **Most on-target paper found.** Ground-truth labeling not described in the abstract |
-| Saggese, Sigmund, Raunig, Segalla, Haslhofer & Makridis 2026 (arXiv 2607.08524) [read: abstract] | Uses an Austrian **regulatory registry of CASP addresses**. ~$30B of flows: institutional by value, retail by count. Different responses to Terra, FTX and SVB | **Registry-based ground truth**, a model to copy |
+| Saggese, Sigmund, Raunig, Segalla, Haslhofer & Makridis 2026, *Stablecoins under Stress in a National Economy*, arXiv 2607.08524 [read: abstract] | Uses an Austrian **regulatory registry of CASP addresses**. ~$30B of flows: institutional by value, retail by count. Different responses to Terra, FTX and SVB | **Registry-based ground truth**, a model to copy |
 | BIS WP 1359 (2026), *The anatomy of stablecoin transactions* [snippet] | ~60% of stablecoin transfers sit inside complex multi-call transactions | Naive transfer-level size proxies **misclassify** |
 | ETF custody: SEC filings (Invesco Galaxy S-1), Bitwise via Crypto Briefing [snippet] | Coinbase holds custody for 9/11 spot BTC ETFs (~80% of AUM). Vault vs. trading-balance wallets | ETF activity mostly appears as **custodian-internal** movement |
 | Industry: Nansen "Smart Money", Arkham, Allium wallet-type segmentation, Visa/Allium size buckets [snippet] | Proprietary labels at scale (Nansen claims 130M+ labeled addresses) | Widely used in practice, with **no published accuracy** |
@@ -109,8 +109,9 @@ the low-frequency disclosures exist too: 13F filings of crypto-ETF holders, ETF 
 corporate treasury reports (10-Q/8-K). Nobody has joined the two.
 → *Contribution:* **this looks like the strongest gap**. Calibrate on-chain size and behaviour features so they predict disclosed institutional holdings changes, then use the fitted model as a daily institutional-flow index.
 → *Status (2026-10-16):* deep-dive and feasibility MVP in [`research/literature-review/`](../../research/literature-review/).
-Signed exchange net outflows explain daily spot-ETF creations beyond returns, volume and lagged flows, and more so
-after in-kind creations were allowed (July 2025). Unsigned size buckets do not. The gap is split there into G5a–G5e.
+Signed exchange net outflows explain daily spot-ETF creations beyond returns, volume and lagged flows, also in
+rolling out-of-sample tests, and mostly through IBIT. The signal grows over the sample, but placebo break dates show
+the growth is not tied to the July 2025 in-kind change. Unsigned size buckets explain nothing. The gap is split there into G5a–G5e.
 
 **G6. Look-ahead bias in label-based predictability claims.**
 "Smart money" return claims (Nansen and similar) use labels assigned *after* the wallet proved

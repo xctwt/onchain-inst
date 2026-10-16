@@ -61,12 +61,13 @@ def load_daily(data_dir: Path) -> pl.DataFrame:
     return cm
 
 
-def build_panel(data_dir: Path, onchain: list[str]) -> pl.DataFrame:
+def build_panel(data_dir: Path, onchain: list[str], flow: str = "total") -> pl.DataFrame:
+    """One row per US trading day; `flow` is a Farside column (all funds, or one ticker)."""
     flows = parse_farside((data_dir / "raw/farside/btc_all.html").read_text(encoding="utf8", errors="ignore"))
     daily = load_daily(data_dir)
-    p = (flows.select("date", "total").filter(pl.col("total") != 0)  # exact 0 = US market holiday
+    p = (flows.filter(pl.col("total") != 0).select("date", flow)  # exact 0 = US market holiday
          .join(daily, on="date", how="left")
-         .with_columns(F=pl.col("total") * 1e6 / pl.col("PriceUSD") / 1e3)  # thousand BTC
+         .with_columns(F=pl.col(flow) * 1e6 / pl.col("PriceUSD") / 1e3)  # thousand BTC
          .with_columns(F_lag1=pl.col("F").shift(1), absret=pl.col("ret").abs()))
     lagged = daily.select("date", ret_lag1=pl.col("ret").shift(1), ret_lag2=pl.col("ret").shift(2))
     p = p.join(lagged, on="date", how="left").with_columns(
@@ -84,12 +85,12 @@ def _lead(x: str, k: int) -> str:
 
 # ---------------------------------------------------------------- tests
 
-def incremental(p: pl.DataFrame, y: str, controls: list[str], extra: list[str]) -> dict:
+def incremental(p: pl.DataFrame, y: str, controls: list[str], extra: list[str], lags: int = 5) -> dict:
     """Fit y ~ controls and y ~ controls + extra on a common sample; placebo by circular shifts."""
     d = p.drop_nulls([y, *controls, *extra])
     Y, C, E = d[y].to_numpy(), d.select(controls).to_numpy(), d.select(extra).to_numpy()
-    base = ols_hac(Y, C, controls)
-    full = ols_hac(Y, np.column_stack([C, E]), [*controls, *extra])
+    base = ols_hac(Y, C, controls, lags)
+    full = ols_hac(Y, np.column_stack([C, E]), [*controls, *extra], lags)
     gain = full.r2 - base.r2
     n = len(Y)
     placebo = []
@@ -176,18 +177,16 @@ def _fmt_p(p: float) -> str:
     return f"$<${1 / N_PLACEBO:.3f}" if p == 0 else f"{p:.3f}"
 
 
-def _fmt_coef(c: dict) -> str:
-    return f"{c['b']:.3f} ({c['t']:.2f})"
-
-
 def tex_incremental(rows: list[tuple[str, dict]], show: list[str], label: str, caption: str) -> str:
     cols = "l" + "c" * len(rows)
     lines = [r"\begin{table}[htbp]\centering\small", rf"\caption{{{caption}}}\label{{{label}}}",
              rf"\begin{{tabular}}{{{cols}}}", r"\toprule",
              " & " + " & ".join(rf"\makecell{{{name}}}" for name, _ in rows) + r" \\", r"\midrule"]
-    for v in show:
-        cells = [_fmt_coef(r["coef"][v]) if v in r["coef"] else "" for _, r in rows]
-        lines.append(rf"\texttt{{{v.replace('_', r'\_')}}} & " + " & ".join(cells) + r" \\")
+    for v in show:  # coefficient, with its t-statistic on the row below
+        b = [f"{r['coef'][v]['b']:.3f}" if v in r["coef"] else "" for _, r in rows]
+        t = [f"({r['coef'][v]['t']:.2f})" if v in r["coef"] else "" for _, r in rows]
+        lines.append(rf"\texttt{{{v.replace('_', r'\_')}}} & " + " & ".join(b) + r" \\")
+        lines.append(" & " + " & ".join(t) + r" \\[2pt]")
     lines.append(r"\midrule")
     for key, nm, f in (("n", "$N$", "{:d}"), ("r2_base", "$R^2$ controls only", "{:.3f}"),
                        ("r2_full", "$R^2$ with on-chain", "{:.3f}"), ("delta_r2", r"$\Delta R^2$", "{:.3f}"),
@@ -277,14 +276,15 @@ def main():
     (args.out_dir / "g5_mvp_results.json").write_text(json.dumps(res, indent=2, default=str))
 
     (args.out_dir / "tab_g5_signed.tex").write_text(tex_incremental(
-        [("CoinMetrics labels\\\\full sample", res["A_full_cm"]),
-         ("CoinMetrics labels\\\\cash creations\\\\to 28 Jul 2025", res["A_pre_inkind"]),
-         ("CoinMetrics labels\\\\in-kind allowed\\\\from 29 Jul 2025", res["A_post_inkind"]),
-         ("CoinMetrics labels\\\\Santiment window", res["B_cm_same_window"]),
-         ("Santiment labels\\\\Santiment window", res["B_san"])],
+        [("CM\\\\full sample", res["A_full_cm"]),
+         ("CM\\\\cash creations\\\\to 28 Jul 2025", res["A_pre_inkind"]),
+         ("CM\\\\in-kind allowed\\\\from 29 Jul 2025", res["A_post_inkind"]),
+         ("CM\\\\Santiment\\\\window", res["B_cm_same_window"]),
+         ("San\\\\Santiment\\\\window", res["B_san"])],
         ["F_lag1", "ret", "absret", *cm_leads, *san_leads], "tab:g5-signed",
         r"Signed test. Daily spot-ETF net creations (thousand BTC) on controls and exchange net outflows "
-        r"(thousand BTC) on calendar days $t-1\ldots t+2$. Coefficients with Newey--West (5 lags) $t$-statistics. "
+        r"(thousand BTC) on calendar days $t-1\ldots t+2$, under Coin Metrics (CM) or Santiment (San) exchange "
+        r"labels. Coefficients, with Newey--West (5 lags) $t$-statistics in parentheses. "
         r"Placebo: on-chain block circularly shifted by $\geq$30 days, 500 draws."))
     (args.out_dir / "tab_g5_size.tex").write_text(tex_incremental(
         [("$|F_t|$ on size buckets\\\\Santiment window", res["B_size_abs"])],

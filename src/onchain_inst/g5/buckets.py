@@ -47,15 +47,18 @@ def daily_size_buckets(txs: pl.DataFrame) -> pl.DataFrame:
     """One row per UTC day: count and USD volume per size bucket, plus session splits."""
     labels = bucket_labels()
     lo, hi = US_SESSION_UTC
+    usd = pl.col("output_total_usd")
     t = txs.filter(pl.col("is_coinbase") == 0).with_columns(
         day=pl.col("time").dt.date(),
-        bucket=pl.col("output_total_usd").cut(SIZE_EDGES_USD, labels=labels, left_closed=True),
+        # left-closed bins: the bucket index is the number of edges at or below the value
+        bucket=pl.when(usd.is_not_null()).then(
+            pl.sum_horizontal([(usd >= e).cast(pl.UInt8) for e in SIZE_EDGES_USD])),
         us_session=pl.col("time").dt.hour().is_between(lo, hi, closed="left")
         & (pl.col("time").dt.weekday() <= 5),
     )
     aggs = []
-    for b in labels:
-        in_b = pl.col("bucket") == b
+    for i, b in enumerate(labels):
+        in_b = pl.col("bucket") == i
         aggs += [
             in_b.sum().alias(f"n_{b}"),
             pl.col("output_total_usd").filter(in_b).sum().alias(f"usd_{b}"),

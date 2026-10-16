@@ -7,7 +7,8 @@ in order of expected payoff.
   \item \textbf{Measure visibility directly (G5c).} Use Arkham-labelled ETF custody addresses
     \citep{arkham2024etf} to build daily on-chain ETF holdings. Reconcile them with issuer-reported
     holdings. The ratio of on-chain to reported change is the visibility share. Its jump at the in-kind
-    change is a cleaner test than the exchange-flow split in Section~\ref{sec:mvp}.
+    change is a cleaner test than the exchange-flow split in Section~\ref{sec:mvp}, which could not separate
+    the rule change from a trend.
   \item \textbf{Calibration with learned weights (G5a).} Replace aggregate exchange net outflow with flows
     split by counterparty type (exchange, custodian, ETF wallet, unlabeled) and size bucket, all signed.
     Fit them to ETF creations with regularisation, and evaluate on later data and on held-out funds.

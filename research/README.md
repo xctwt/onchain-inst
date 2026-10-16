@@ -5,15 +5,17 @@ here go deeper on one gap at a time.
 
 - **`literature-review/`**: G5 ("Caught on Tape" for crypto). Covers the equity template, the closest crypto
   work, a precise statement of the gap, and a feasibility MVP.
+- **`TODO.md`**: open tasks, citations still to verify, and next research steps.
 
 ## Build
 
 ```sh
 cd research/literature-review
-latexmk -pdf main.tex      # or: tectonic main.tex
+tectonic -X compile main.tex      # or: latexmk -pdf main.tex
 ```
 
-Uses only standard packages (booktabs, makecell, natbib, hyperref, enumitem).
+Uses only standard packages (booktabs, makecell, natbib, hyperref, enumitem). Builds without overfull boxes
+under Tectonic 0.17 (Windows binary from the GitHub releases page; no TeX distribution needed).
 
 ## Regenerating the MVP tables
 
@@ -23,6 +25,7 @@ Uses only standard packages (booktabs, makecell, natbib, hyperref, enumitem).
 uv run python -I -X utf8 scripts/g5_fetch_aggregates.py data          # Coin Metrics + Santiment, ~1 min
 uv run python -I -X utf8 scripts/g5_fetch_blockchair.py data/raw/farside/btc_all.html data   # ~4 h
 uv run python -I -X utf8 scripts/g5_mvp.py data research/literature-review/generated
+uv run python -I -X utf8 scripts/g5_robustness.py data research/literature-review/generated   # ~1 min
 ```
 
 The Farside page must be saved first, with a browser User-Agent; plain requests get a 403:

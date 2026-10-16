@@ -17,6 +17,7 @@
 
 % Numbers quoted in the text come from the MVP run (scripts/g5_mvp.py).
 \IfFileExists{generated/g5_numbers.tex}{\input{generated/g5_numbers.tex}}{}
+\IfFileExists{generated/g5_robust_numbers.tex}{\input{generated/g5_robust_numbers.tex}}{}
 
 \title{Caught on Chain? Calibrating On-Chain Proxies of Institutional Activity\\
   against Disclosed Institutional Flows\\[0.5em]
@@ -39,8 +40,10 @@ against disclosed institutional flows. That is gap G5 of our wider literature ma
 for such a calibration exist: US spot-bitcoin ETFs report net creations every trading day, and those
 creations must eventually move coins on-chain. A feasibility MVP on free data finds that exchange net
 outflows on the ETF trade date and the following day explain ETF creations beyond returns, volume and
-lagged flows ($\Delta R^2 = \gFullDR$ on \gFullN{} trading days, placebo \gFullP). The signal
-roughly quadruples after in-kind creations were permitted in July 2025. Unsigned size buckets, the direct
+lagged flows ($\Delta R^2 = \gFullDR$ on \gFullN{} trading days, placebo \gFullP), and the gain holds up
+in rolling out-of-sample tests. The signal comes mostly from IBIT. It is stronger after in-kind creations
+were permitted in July 2025, but placebo break dates show the same rise, so it reflects gradual
+strengthening rather than the rule change. Unsigned size buckets, the direct
 analogue of the equity template, find nothing. On-chain detection therefore needs a way to tell
 the direction of a flow (``signing''), and exchange labels currently supply it.
 \end{abstract}
