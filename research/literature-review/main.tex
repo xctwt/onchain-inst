@@ -1,0 +1,62 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,makecell,array}
+\usepackage{enumitem}
+\usepackage[round,authoryear]{natbib}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\setlength{\tabcolsep}{4pt}
+\newcommand{\gap}[1]{\textbf{#1}}
+\newcommand{\todo}[1]{\textcolor{red!70!black}{[#1]}}
+
+% Numbers quoted in the text come from the MVP run (scripts/g5_mvp.py).
+\IfFileExists{generated/g5_numbers.tex}{\input{generated/g5_numbers.tex}}{}
+
+\title{Caught on Chain? Calibrating On-Chain Proxies of Institutional Activity\\
+  against Disclosed Institutional Flows\\[0.5em]
+  \large Literature review focused on gap G5, with a feasibility MVP}
+\author{onchain-inst working draft}
+\date{16 October 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+Research on institutional activity on public blockchains identifies ``institutions'' by transaction size,
+by trading sophistication, or by proprietary address labels. None of these proxies has been checked
+against what institutions are known to have done. Equity-market research faced the same problem with
+trade-size proxies and solved it by calibrating them against disclosed holdings, most prominently in
+\citet{campbell2009caught}. This review surveys that template and its validation literature, then
+the crypto literature that comes closest to it. We find no study that calibrates on-chain activity
+against disclosed institutional flows. That is gap G5 of our wider literature map. Since January 2024 the data
+for such a calibration exist: US spot-bitcoin ETFs report net creations every trading day, and those
+creations must eventually move coins on-chain. A feasibility MVP on free data finds that exchange net
+outflows on the ETF trade date and the following day explain ETF creations beyond returns, volume and
+lagged flows ($\Delta R^2 = \gFullDR$ on \gFullN{} trading days, placebo \gFullP). The signal
+roughly quadruples after in-kind creations were permitted in July 2025. Unsigned size buckets, the direct
+analogue of the equity template, find nothing. On-chain detection therefore needs a way to tell
+the direction of a flow (``signing''), and exchange labels currently supply it.
+\end{abstract}
+
+\tableofcontents
+\bigskip
+
+\input{sections/01-introduction}
+\input{sections/02-landscape}
+\input{sections/03-tradfi-template}
+\input{sections/04-crypto-evidence}
+\input{sections/05-gap}
+\input{sections/06-mvp}
+\input{sections/07-agenda}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

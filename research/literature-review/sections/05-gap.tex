@@ -1,0 +1,31 @@
+\section{The gap, stated precisely}\label{sec:gap}
+
+\gap{G5.} No study calibrates on-chain activity measures against disclosed institutional flows, so no
+on-chain proxy for institutional activity has a measured relationship to actual institutional activity.
+
+The review splits G5 into five narrower gaps. Each could be a contribution on its own.
+
+\begin{description}[style=nextline,leftmargin=1.5em]
+  \item[G5a. Calibration.] Fit on-chain measures to ETF net creations (daily), ETF holdings
+    (daily), and 13F changes in ETF ownership (quarterly), and report out-of-sample fit. This is the
+    direct analogue of \citet{campbell2009caught}.
+  \item[G5b. Signing.] In equities, the direction of each trade comes from the tape. On-chain, it comes
+    only from counterparty labels. Which labels to use (exchange, custodian, ETF wallet, or vendor) and
+    how errors in those labels spread into the flow estimate is unstudied. \citet{barber2024subpenny}
+    show that in equities, getting the direction wrong can matter more than misidentifying the trader.
+  \item[G5c. Visibility.] What share of disclosed institutional flow is visible on-chain at all, given
+    custodial netting? How did the July 2025 in-kind rule change that share? Measuring this is a
+    precondition for interpreting any on-chain institutional index. It links G5 to gap G3 (custody).
+  \item[G5d. Timing.] Creations settle about one day after the trade. Coins reach custody with a further
+    operational lag. Equity work aligns trades and holdings by calendar quarter. On-chain work has to
+    estimate the lag structure explicitly.
+  \item[G5e. Beyond ETFs.] Corporate-treasury filings (10-Q/8-K), tokenised-fund allowlists and
+    regulatory registries are further disclosed sources, each with a different frequency and a different
+    type of holder. A calibrated index should hold up across them.
+\end{description}
+
+\paragraph{Why it matters.} Without calibration, the ``institutional'' label in on-chain research is an
+assumption. A calibrated measure would allow tests that equity markets have had since 2009. Does
+institutional flow lead prices? Does it respond to news? Do institutions trade against retail? It would
+also give regulators and researchers a way to monitor institutions that do not disclose, once the
+mapping is learned from those that do.

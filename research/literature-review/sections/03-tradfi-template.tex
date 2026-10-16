@@ -1,0 +1,56 @@
+\section{The equity-market template}\label{sec:tradfi}
+
+\subsection{Trade size as an identity proxy}
+
+Before account-level data were available, equity researchers inferred who traded from the size of each
+trade. Small trades were attributed to individuals and large trades to institutions. Trades were signed
+as buyer- or seller-initiated with the \citet{lee1991inferring} algorithm. This produced daily measures
+of retail and institutional order imbalance. Two results built on these measures matter here:
+
+\begin{itemize}[nosep]
+  \item \citet{hvidkjaer2008small} shows that sell-initiated small-trade volume predicts higher future
+    returns than buy-initiated small-trade volume, over horizons up to two years.
+  \item \citet{barber2009retail} show that small-trade imbalance tracks the imbalance of actual retail
+    brokerage accounts. This is an early external validation of a size proxy. They also show that the
+    imbalance predicts returns: positively over a week, negatively over a year.
+\end{itemize}
+
+\subsection{Validating the proxy against known identities}
+
+\citet{lee2000inferring} use the TORQ sample, which records the identity type behind NYSE orders, to
+measure how well size cutoffs separate individuals from institutions. The cutoffs work, with substantial
+misclassification. Their main lesson is that the quality of a size proxy is an empirical
+question, and it can only be answered with identity data. \todo{verify the TORQ accuracy figures from the full text}
+
+The same validation pattern recurs in the most recent work. \citet{boehmer2021tracking} propose
+identifying retail trades from sub-penny price improvement. \citet{barber2024subpenny} then test the method
+with 85{,}000 trades they placed themselves. The algorithm identifies only about 35\% of those trades as
+retail and signs about 28\% of the identified trades in the wrong direction. A quote-midpoint signing rule
+cuts the signing error to about 5\% (figures from the abstract; \texttt{snippet}). Two lessons carry over to
+on-chain work. Classifiers that look sensible can fail badly when validated. And getting the
+\emph{direction} of a trade right is a separate problem from identifying the trader, and it can be the
+larger source of error.
+
+\subsection{Calibrating the proxy to disclosed holdings: \emph{Caught on Tape}}
+
+\citet{campbell2009caught} take the next step. Instead of fixing a size cutoff, they bin signed trades into
+many size buckets and let the data decide how much each bucket says about institutional trading. The
+dependent variable is the quarterly change in institutional ownership from 13F filings. The regressors are
+quarterly sums of buy and sell volume in each size bucket. The fitted coefficients map daily trade flow
+into an estimate of daily institutional flow. They then use these daily estimates to study institutional
+trading around earnings announcements and its relation to returns.
+
+Three features of the design matter for a crypto version:
+\begin{enumerate}[nosep]
+  \item \textbf{Low-frequency truth, high-frequency proxy.} The disclosure only needs to be correct at
+    the frequency at which it is observed. The tape supplies the timing within the period.
+  \item \textbf{The data choose the size mapping.} No bucket is assumed to be institutional in advance.
+  \item \textbf{Signed flow.} The regressors are buy and sell volume, not total volume. Without trade
+    signing, a bucket's volume cannot separate institutional buying from institutional selling.
+\end{enumerate}
+
+The third feature has no direct on-chain counterpart. A blockchain transfer has no aggressor side.
+Whether coins moving between two unlabeled addresses are a purchase or a sale depends on who the
+counterparties are. In practice, on-chain analysis recovers direction mainly from exchange labels:
+coins leaving an exchange suggest buying, and coins arriving suggest selling. Section~\ref{sec:mvp}
+shows that this is decisive empirically.

@@ -1,0 +1,36 @@
+\section{Introduction}\label{sec:intro}
+
+Blockchains are a complete public record of transfers, which makes it tempting to read institutional
+behaviour straight off the chain. Industry dashboards report ``whale'' transactions and ``smart-money''
+wallets. Policy work treats transfers above \$1M as institutional \citep{oecd2022institutionalisation}.
+Academic work segments liquidity providers and traders by size and sophistication
+\citep{aquilina2024decentralised,capponi2026price}. Each of these approaches defines institutions by
+a proxy. None tests the proxy against institutions' known behaviour.
+
+Equity markets had the same problem. Before regulators released account-level data, researchers
+classified trades as institutional or retail by size. The size cutoffs were later validated against
+data with known identities \citep{lee2000inferring}. They were then turned into calibrated, time-varying
+estimators of institutional flow, fitted to low-frequency disclosed holdings \citep{campbell2009caught}.
+Whether a similar calibration is possible on-chain is the question behind gap G5 in our broader map
+(\texttt{docs/literature/review.md}):
+
+\begin{quote}
+\gap{G5. No ``Caught on Tape'' for crypto.} High-frequency on-chain data and low-frequency
+institutional disclosures both exist, but nobody has fitted the former to the latter.
+\end{quote}
+
+This document does three things:
+\begin{enumerate}[nosep]
+  \item It reviews the equity-market template and the literature that validated it (Section~\ref{sec:tradfi}).
+  \item It reviews the crypto evidence closest to G5: spot-ETF flow studies, 13F studies, exchange-flow
+        and order-flow studies, and the custody and ETF-mechanics facts that decide what is visible
+        on-chain (Section~\ref{sec:crypto}).
+  \item It states the gap precisely (Section~\ref{sec:gap}) and reports a feasibility MVP that tests
+        whether free on-chain data contain any trace of disclosed ETF flows (Section~\ref{sec:mvp}).
+\end{enumerate}
+
+\paragraph{Verification status.} This is a working draft. Each entry in \texttt{references.bib} has an
+\texttt{x-status} field. \texttt{read} means the text or abstract was checked; \texttt{biblio} means only
+the bibliographic details were confirmed; \texttt{snippet} means the source is known only from search
+summaries; \texttt{memory} means it has not been located yet. Claims resting on \texttt{snippet} or \texttt{memory}
+sources are flagged in the text and must be checked before submission.
