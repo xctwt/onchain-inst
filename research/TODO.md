@@ -5,16 +5,18 @@ Gap labels (G5a–G5e) refer to Section 5 of `main.tex`.
 
 ## Now: finish the MVP
 
-- [ ] Let the Blockchair event-sample download finish: 46 dumps, ~6 min each. The script resumes, so rerun
-      `scripts/g5_fetch_blockchair.py` if it stops. (5/46 done at 16:24 on 2026-10-16.)
-- [ ] Rerun `scripts/g5_mvp.py`, then interpret Layer C (size-bucket shares, US-session share and whole-BTC
-      share on inflow, outflow and quiet days) and replace the `\todo` in `sections/06-mvp.tex`.
-- [ ] Move `data/interim_fetch.log` into `data/interim/` once the download stops writing to it. It is already
-      untracked, and `*.log` is gitignored.
+- [x] Blockchair event-sample download: 45 of 46 dumps. 2025-10-11 (the day after a quiet day) is missing, and a
+      rerun of `scripts/g5_fetch_blockchair.py` would fetch it (~5 min).
+- [x] Layer C interpreted in `sections/06-mvp.tex`. There are about twice as many ≥$10M transactions on large-inflow days
+      as on quiet days, and their USD share is higher on inflow than outflow days. Only two of 20 tests pass Bonferroni,
+      and there are no volatility controls, so the result is descriptive.
+- [ ] Add volatility controls to Layer C, or fold it into a regression with the full daily Blockchair series once
+      a node or BigQuery is available (see G5a).
+- [x] The stray `data/interim_fetch.log` no longer matters: it is untracked and `*.log` is gitignored.
 - [x] Install a TeX engine and compile `main.tex`. Tectonic 0.17 is in `%LOCALAPPDATA%\Programs\tectonic`.
       The build has no overfull boxes and no BibTeX warnings. `tab:g5-signed` now puts t-statistics on their own row.
 - [x] Commit the worktree branch `research/g5-caught-on-tape` and open a PR (#2, merged). `generated/` is committed.
-- [ ] Commit this follow-up work and open a PR.
+- [x] Commit this follow-up work and open a PR (#3, merged; G5c in #5).
 - [x] Fix the polars deprecation: `Expr.cut` in `g5/buckets.py`. Replaced with plain edge comparisons rather than
       the experimental `bin_intervals`, and added a test for the bin edges.
 
