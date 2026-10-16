@@ -1,0 +1,25 @@
+[project]
+name = "onchain-inst"
+version = "0.1.0"
+description = "Research toolkit for detecting institutional activity on public blockchains"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "polars>=1.0",
+]
+
+[project.optional-dependencies]
+ml = ["scikit-learn>=1.5", "networkx>=3.3"]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/onchain_inst"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
