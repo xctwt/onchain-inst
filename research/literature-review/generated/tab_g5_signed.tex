@@ -1,20 +1,31 @@
 \begin{table}[htbp]\centering\small
-\caption{Signed test. Daily spot-ETF net creations (thousand BTC) on controls and exchange net outflows (thousand BTC) on calendar days $t-1\ldots t+2$. Coefficients with Newey--West (5 lags) $t$-statistics. Placebo: on-chain block circularly shifted by $\geq$30 days, 500 draws.}\label{tab:g5-signed}
+\caption{Signed test. Daily spot-ETF net creations (thousand BTC) on controls and exchange net outflows (thousand BTC) on calendar days $t-1\ldots t+2$, under Coin Metrics (CM) or Santiment (San) exchange labels. Coefficients, with Newey--West (5 lags) $t$-statistics in parentheses. Placebo: on-chain block circularly shifted by $\geq$30 days, 500 draws.}\label{tab:g5-signed}
 \begin{tabular}{lccccc}
 \toprule
- & \makecell{CoinMetrics labels\\full sample} & \makecell{CoinMetrics labels\\cash creations\\to 28 Jul 2025} & \makecell{CoinMetrics labels\\in-kind allowed\\from 29 Jul 2025} & \makecell{CoinMetrics labels\\Santiment window} & \makecell{Santiment labels\\Santiment window} \\
+ & \makecell{CM\\full sample} & \makecell{CM\\cash creations\\to 28 Jul 2025} & \makecell{CM\\in-kind allowed\\from 29 Jul 2025} & \makecell{CM\\Santiment\\window} & \makecell{San\\Santiment\\window} \\
 \midrule
-\texttt{F\_lag1} & 0.350 (9.86) & 0.399 (9.57) & 0.195 (2.46) & 0.098 (1.19) & 0.120 (1.46) \\
-\texttt{ret} & 63.340 (13.40) & 57.905 (10.24) & 68.904 (8.17) & 67.099 (6.98) & 75.257 (9.18) \\
-\texttt{absret} & -6.513 (-0.82) & -12.709 (-1.68) & 9.734 (0.75) & 11.896 (0.82) & 13.891 (0.98) \\
-\texttt{netout\_cm\_t-1} & -0.044 (-1.77) & -0.004 (-0.15) & -0.032 (-0.79) & -0.021 (-0.41) &  \\
-\texttt{netout\_cm\_t0} & 0.049 (2.28) & 0.031 (1.25) & 0.113 (3.17) & 0.131 (2.86) &  \\
-\texttt{netout\_cm\_t+1} & 0.079 (3.75) & 0.065 (2.58) & 0.127 (4.03) & 0.130 (3.72) &  \\
-\texttt{netout\_cm\_t+2} & 0.011 (0.38) & 0.013 (0.34) & 0.020 (0.59) & 0.011 (0.28) &  \\
-\texttt{netout\_san\_t-1} &  &  &  &  & 0.002 (0.04) \\
-\texttt{netout\_san\_t0} &  &  &  &  & 0.073 (1.82) \\
-\texttt{netout\_san\_t+1} &  &  &  &  & 0.155 (3.79) \\
-\texttt{netout\_san\_t+2} &  &  &  &  & -0.025 (-0.58) \\
+\texttt{F\_lag1} & 0.350 & 0.399 & 0.195 & 0.098 & 0.120 \\
+ & (9.86) & (9.57) & (2.46) & (1.19) & (1.46) \\[2pt]
+\texttt{ret} & 63.340 & 57.905 & 68.904 & 67.099 & 75.257 \\
+ & (13.40) & (10.24) & (8.17) & (6.98) & (9.18) \\[2pt]
+\texttt{absret} & -6.513 & -12.709 & 9.734 & 11.896 & 13.891 \\
+ & (-0.82) & (-1.68) & (0.75) & (0.82) & (0.98) \\[2pt]
+\texttt{netout\_cm\_t-1} & -0.044 & -0.004 & -0.032 & -0.021 &  \\
+ & (-1.77) & (-0.15) & (-0.79) & (-0.41) &  \\[2pt]
+\texttt{netout\_cm\_t0} & 0.049 & 0.031 & 0.113 & 0.131 &  \\
+ & (2.28) & (1.25) & (3.17) & (2.86) &  \\[2pt]
+\texttt{netout\_cm\_t+1} & 0.079 & 0.065 & 0.127 & 0.130 &  \\
+ & (3.75) & (2.58) & (4.03) & (3.72) &  \\[2pt]
+\texttt{netout\_cm\_t+2} & 0.011 & 0.013 & 0.020 & 0.011 &  \\
+ & (0.38) & (0.34) & (0.59) & (0.28) &  \\[2pt]
+\texttt{netout\_san\_t-1} &  &  &  &  & 0.002 \\
+ &  &  &  &  & (0.04) \\[2pt]
+\texttt{netout\_san\_t0} &  &  &  &  & 0.073 \\
+ &  &  &  &  & (1.82) \\[2pt]
+\texttt{netout\_san\_t+1} &  &  &  &  & 0.155 \\
+ &  &  &  &  & (3.79) \\[2pt]
+\texttt{netout\_san\_t+2} &  &  &  &  & -0.025 \\
+ &  &  &  &  & (-0.58) \\[2pt]
 \midrule
 $N$ & 690 & 385 & 305 & 225 & 225 \\
 $R^2$ controls only & 0.511 & 0.539 & 0.470 & 0.448 & 0.448 \\

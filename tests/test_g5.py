@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, datetime, timezone
 
 import polars as pl
 
@@ -37,3 +37,17 @@ def test_daily_size_buckets(tmp_path):
     assert d["n_10m_100m"] == 1 and d["usd_us_10m_100m"] == 20_000_000.0
     assert d["n_round_btc_10m_up"] == 1 and d["cdd_10m_up"] == 100.0
     assert d["n_100m_up"] == 0
+
+
+def test_bucket_edges_are_left_closed():
+    edges = [9_999.99, 10_000.0, 999_999.0, 1_000_000.0, 100_000_000.0, None]
+    txs = pl.DataFrame({
+        "time": [datetime(2025, 3, 11, 3, tzinfo=timezone.utc)] * len(edges),
+        "is_coinbase": [0] * len(edges),
+        "output_total": [1.0] * len(edges),
+        "output_total_usd": edges,
+        "cdd_total": [0.0] * len(edges),
+    })
+    d = daily_size_buckets(txs).row(0, named=True)
+    assert [d[f"n_{b}"] for b in bucket_labels()] == [1, 1, 1, 1, 0, 1]  # the null row lands in no bucket
+    assert d["n_tx"] == len(edges)

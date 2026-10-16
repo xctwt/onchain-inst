@@ -8,3 +8,15 @@ data/interim/
 data/processed/
 *.parquet
 .env
+*.log
+
+# LaTeX build output
+research/**/*.pdf
+research/**/*.aux
+research/**/*.bbl
+research/**/*.blg
+research/**/*.fdb_latexmk
+research/**/*.fls
+research/**/*.out
+research/**/*.toc
+research/**/*.synctex.gz
