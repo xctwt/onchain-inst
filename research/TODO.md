@@ -73,7 +73,10 @@ Entries marked `snippet` or `memory` in `references.bib` must be checked before 
 
 ### G5b: how errors in direction (exchange labels) affect the estimate
 - [ ] Rerun with each label set: Coin Metrics, Santiment, our own clustering.
-- [ ] Corrupt labels on purpose (drop or flip x%) and trace how the fitted coefficients degrade.
+- [x] Drop labels on purpose and trace the degradation. Done on BITB's known addresses (`g5c_visibility.py`, V4): the
+      visibility share falls roughly one-for-one with coverage (0.90 / 0.77 / 0.50 / 0.24 at 10 / 25 / 50 / 75% dropped).
+- [ ] Same for *exchange* labels in the G5a/MVP regression. That needs address-level exchange labels rather than
+      vendor aggregates.
 
 ### G5d: timing
 - [ ] Align on-chain data in hours to the US trading session and the 4 pm ET NAV, instead of UTC days.

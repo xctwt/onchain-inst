@@ -58,6 +58,16 @@ coefficient falls from \gcPreBTwo{} to \gcPostBTwo. With cash creations, part of
 day later, presumably once the custodian's purchase settled. With in-kind creations, the authorised
 participant's coins arrive in one step.
 
+\paragraph{Partial labels (G5b).} Vendors and clustering methods recover only some of a fund's addresses. To
+see what that does to the measurement, we drop a random share of the BITB addresses, 50 draws per share,
+and re-estimate. Moves between a kept and a dropped address then look like external flows. With a quarter
+of the addresses missing, the mean visibility share is \gcDropQuarterShare{} (10th--90th percentile of
+draws \gcDropQuarterLo--\gcDropQuarterHi). With half missing it is \gcDropHalfShare{}
+(\gcDropHalfLo--\gcDropHalfHi), and with three-quarters missing \gcDropThreeQShare. The share falls
+roughly one-for-one with label coverage, and the spread across draws widens. A visibility estimate based
+on partial labels therefore measures mostly the labels' recall, not the fund. Any extension to other funds
+needs a recall estimate for its labels, and the BITB list can provide one.
+
 \IfFileExists{generated/tab_g5c.tex}{\input{generated/tab_g5c.tex}}{}
 
 \subsection{What the pilot shows}

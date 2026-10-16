@@ -161,6 +161,29 @@ def v3_cumulative(p: pl.DataFrame, bal: pl.DataFrame, start, end) -> dict:
             "corr_daily_t1": float(np.corrcoef(p["F"].to_numpy(), p["oc+1"].to_numpy())[0, 1])}
 
 
+def v4_partial_labels(deltas: pl.DataFrame, flows: pl.DataFrame, price: pl.DataFrame, start, end,
+                      shares=(0.1, 0.25, 0.5, 0.75), draws: int = 50, seed: int = 20261016) -> dict:
+    """G5b on known labels: keep a random subset of addresses, as a vendor with partial coverage would.
+
+    Moves between a kept and a dropped address now look like external flows, so missing labels add
+    noise as well as losing flow.
+    """
+    rng = np.random.default_rng(seed)
+    addrs = deltas["address"].unique().sort().to_list()
+    out = {}
+    for drop in shares:
+        sh, r2 = [], []
+        for _ in range(draws):
+            keep = rng.choice(addrs, size=round(len(addrs) * (1 - drop)), replace=False).tolist()
+            bal = daily_fund_balance(deltas.filter(pl.col("address").is_in(keep)))
+            s = _visibility(flow_panel(flows, price, bal, start, end))["share_window"]
+            sh.append(s["b"])
+            r2.append(s["r2"])
+        out[f"{drop:.2f}"] = {"share_mean": float(np.mean(sh)), "share_p10": float(np.quantile(sh, 0.1)),
+                              "share_p90": float(np.quantile(sh, 0.9)), "r2_mean": float(np.mean(r2))}
+    return out
+
+
 # ---------------------------------------------------------------- latex
 
 def tex_table(v1: dict, v2: dict) -> str:
@@ -189,7 +212,7 @@ def tex_table(v1: dict, v2: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
-def tex_macros(v1: dict, v2: dict, v3: dict, n_addr: int, n_snap: int) -> str:
+def tex_macros(v1: dict, v2: dict, v3: dict, v4: dict, n_addr: int, n_snap: int) -> str:
     m = {"gcNAddr": str(n_addr), "gcNSnap": str(n_snap), "gcNLevels": str(v1["n_dates"]),
          "gcGapEod": f"{v1['median_abs_gap_eod']:.1f}", "gcGapNext": f"{v1['median_abs_gap_next']:.1f}",
          "gcWithinOne": f"{100 * v1['share_dates_within_1btc_next']:.0f}",
@@ -204,6 +227,11 @@ def tex_macros(v1: dict, v2: dict, v3: dict, n_addr: int, n_snap: int) -> str:
          "gcSettleNext": f"{100 * v1['share_dates_settle_next']:.0f}",
          "gcCumPct": f"{100 * v3['cum_onchain_btc'] / v3['cum_reported_btc']:.1f}",
          "gcCorr": f"{v3['corr_daily_t1']:.2f}", "gcNDays": str(v2["full"]["n"])}
+    m["gcFullRsq"] = f"{v2['full']['share_window']['r2']:.2f}"
+    for drop, tag in (("0.25", "Quarter"), ("0.50", "Half"), ("0.75", "ThreeQ")):
+        r = v4[drop]
+        m |= {f"gcDrop{tag}Share": f"{r['share_mean']:.2f}", f"gcDrop{tag}Lo": f"{r['share_p10']:.2f}",
+              f"gcDrop{tag}Hi": f"{r['share_p90']:.2f}", f"gcDrop{tag}Rsq": f"{r['r2_mean']:.2f}"}
     for k, nm in ((-1, "Lag"), (0, "Zero"), (1, "One"), (2, "Two"), (3, "Three")):
         m[f"gcB{nm}"] = f"{v2['full']['by_lag'][f'{k:+d}']['b']:.2f}"
     for k, tag in (("pre_inkind", "Pre"), ("post_inkind", "Post")):
@@ -236,10 +264,12 @@ def main():
     p = flow_panel(flows, price, bal, start + timedelta(days=1), end)
     v2 = v2_flows(p)
     v3 = v3_cumulative(p, bal, start, end)
-    res = {"n_addresses": labels.height, "n_snapshots": snaps.height, "V1_levels": v1, "V2_flows": v2, "V3": v3}
+    v4 = v4_partial_labels(deltas, flows, price, start + timedelta(days=1), end)
+    res = {"n_addresses": labels.height, "n_snapshots": snaps.height, "V1_levels": v1, "V2_flows": v2, "V3": v3,
+           "V4_partial_labels": v4}
     (args.out_dir / "g5c_results.json").write_text(json.dumps(res, indent=2, default=str))
     (args.out_dir / "tab_g5c.tex").write_text(tex_table(v1, v2))
-    (args.out_dir / "g5c_numbers.tex").write_text(tex_macros(v1, v2, v3, labels.height, snaps.height))
+    (args.out_dir / "g5c_numbers.tex").write_text(tex_macros(v1, v2, v3, v4, labels.height, snaps.height))
 
     print(f"window {start}..{end}; {labels.height} addresses, {snaps.height} snapshots")
     print(f"V1 levels n={v1['n_dates']} median|gap| eod={v1['median_abs_gap_eod']:.2f} next={v1['median_abs_gap_next']:.2f} "
@@ -251,6 +281,9 @@ def main():
             print(f"V2 {k:<12} n={r['n']} share(t..t+3)={r['share_window']['b']:+.3f} (t={r['share_window']['t']:.1f}) "
                   + " ".join(f"{lag}:{c['b']:+.2f}({c['t']:+.1f})" for lag, c in r["by_lag"].items()))
     print(f"V3 cum reported={v3['cum_reported_btc']:.0f} cum onchain={v3['cum_onchain_btc']:.0f} corr(F, oc+1)={v3['corr_daily_t1']:.2f}")
+    for drop, r in v4.items():
+        print(f"V4 drop {drop}: share mean={r['share_mean']:.3f} [p10 {r['share_p10']:.3f}, p90 {r['share_p90']:.3f}] "
+              f"R2 mean={r['r2_mean']:.3f}")
 
 
 if __name__ == "__main__":
