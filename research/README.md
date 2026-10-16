@@ -26,6 +26,8 @@ uv run python -I -X utf8 scripts/g5_fetch_aggregates.py data          # Coin Met
 uv run python -I -X utf8 scripts/g5_fetch_blockchair.py data/raw/farside/btc_all.html data   # ~4 h
 uv run python -I -X utf8 scripts/g5_mvp.py data research/literature-review/generated
 uv run python -I -X utf8 scripts/g5_robustness.py data research/literature-review/generated   # ~1 min
+uv run python -I -X utf8 scripts/g5c_fetch_bitb.py data          # Wayback + mempool.space, ~1 h, resumable
+uv run python -I -X utf8 scripts/g5c_visibility.py data research/literature-review/generated
 ```
 
 The Farside page must be saved first, with a browser User-Agent; plain requests get a 403:

@@ -1,0 +1,257 @@
+"""G5c pilot: how much of Bitwise BITB's reported flow is visible in its published custody addresses?
+
+    uv run python -I -X utf8 scripts/g5c_visibility.py data research/literature-review/generated
+
+Inputs come from scripts/g5c_fetch_bitb.py (addresses, snapshots, on-chain deltas), the Farside
+flow table and Coin Metrics prices. The window is limited to the period in which the issuer
+published addresses, since later addresses are unknown.
+
+V1  Levels: on-chain balance of all listed addresses vs. reported "Bitcoin in Trust" on each
+    snapshot's as-of date; also our chain balance vs. the issuer's own per-wallet balances.
+V2  Flows: daily on-chain net flow (BTC) on BITB's Farside flow converted to BTC, lags -1..+3.
+    The sum of the coefficients is the visibility share; before vs. after in-kind (29 Jul 2025).
+V3  Timing: share of the cumulative response by lag, and cumulative flows over the window.
+"""
+
+import argparse
+import json
+import sys
+from datetime import timedelta
+from pathlib import Path
+
+import numpy as np
+import polars as pl
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # -I drops the script directory
+from g5_mvp import IN_KIND  # noqa: E402
+
+from onchain_inst.g5 import parse_farside  # noqa: E402
+from onchain_inst.g5.stats import ols_hac  # noqa: E402
+from onchain_inst.g5.visibility import daily_fund_balance  # noqa: E402
+
+LAGS = [-1, 0, 1, 2, 3]  # on-chain calendar day relative to the ETF trade day
+
+
+def load(data_dir: Path):
+    labels = pl.read_csv(data_dir / "labels/bitb_custody.csv", try_parse_dates=True)
+    snaps = pl.read_parquet(data_dir / "interim/g5c/bitb_snapshots.parquet")
+    deltas = pl.read_parquet(data_dir / "interim/g5c/bitb_deltas.parquet")
+    flows = parse_farside((data_dir / "raw/farside/btc_all.html").read_text(encoding="utf8", errors="ignore"))
+    price = pl.read_parquet(data_dir / "interim/g5/coinmetrics.parquet").select("date", "PriceUSD")
+    return labels, snaps, deltas, flows, price
+
+
+def _balance_on(bal: pl.DataFrame, day) -> float:
+    """End-of-day balance (UTC) on `day`, carried forward from the last day with activity."""
+    b = bal.filter(pl.col("day") <= day)
+    return float(b["balance_btc"][-1]) if b.height else 0.0
+
+
+def levels(snaps: pl.DataFrame, bal: pl.DataFrame) -> pl.DataFrame:
+    """Reported holdings vs. on-chain balance at the end of the as-of day and of the day after."""
+    s = (snaps.filter(pl.col("btc_in_trust").is_not_null())
+         .unique("holdings_asof", keep="last").sort("holdings_asof"))
+    rows = []
+    for r in s.select("holdings_asof", "btc_in_trust").iter_rows(named=True):
+        d = r["holdings_asof"]
+        rows.append({"asof": d, "reported": r["btc_in_trust"],
+                     "onchain_eod": _balance_on(bal, d), "onchain_next": _balance_on(bal, d + timedelta(days=1))})
+    return pl.DataFrame(rows).with_columns(
+        gap_eod=pl.col("reported") - pl.col("onchain_eod"),
+        gap_next=pl.col("reported") - pl.col("onchain_next"))
+
+
+def wallet_check(snaps: pl.DataFrame, deltas: pl.DataFrame) -> pl.DataFrame:
+    """Check the chain code against the issuer's own per-wallet balances.
+
+    Those balances were refreshed at some point before the capture, so each snapshot is compared with
+    our end-of-day balances of the same addresses 0-3 days earlier, and the best-matching day is kept.
+    """
+    per_addr = deltas.with_columns(day=pl.col("time").dt.date())
+    rows = []
+    listed = snaps.filter(pl.col("n_wallets") > 0, pl.col("wallets_asof").is_not_null()).unique("wallets_asof")
+    for r in listed.select("wallets_asof", "wallets").iter_rows(named=True):
+        ws = {w["address"]: w["balance"] for w in json.loads(r["wallets"]) if w["balance"] is not None}
+        if not ws:
+            continue
+        best = None
+        for k in range(4):
+            ours = (per_addr.filter(pl.col("address").is_in(list(ws)), pl.col("day") <= r["wallets_asof"] - timedelta(days=k))
+                    .group_by("address").agg(pl.col("delta_sat").sum() / 1e8))
+            ours = dict(zip(ours["address"], ours["delta_sat"]))
+            n_exact = sum(abs(ws[a] - ours.get(a, 0.0)) < 1e-6 for a in ws)
+            if best is None or n_exact > best["n_exact"]:
+                best = {"asof": r["wallets_asof"], "lag_days": k, "n_wallets": len(ws), "n_exact": n_exact,
+                        "issuer_sum": sum(ws.values()), "ours_sum": sum(ours.get(a, 0.0) for a in ws)}
+        rows.append(best)
+    return pl.DataFrame(rows).sort("asof")
+
+
+def v1_levels(snaps: pl.DataFrame, deltas: pl.DataFrame, bal: pl.DataFrame, start) -> dict:
+    lv = levels(snaps, bal).filter(pl.col("asof") >= start)
+    ck = wallet_check(snaps, deltas).filter(pl.col("asof") > start)
+    ck = ck.with_columns(diff=pl.col("issuer_sum") - pl.col("ours_sum"))
+    return {
+        "n_dates": lv.height,
+        "wallet_exact_share": float(ck["n_exact"].sum() / ck["n_wallets"].sum()),
+        "wallet_snapshots_all_exact": int((ck["n_exact"] == ck["n_wallets"]).sum()),
+        # reported holdings already include day-d creations that only reach custody on day d+1
+        "share_dates_settle_next": float(((lv["gap_eod"].abs() >= 1) & (lv["gap_next"].abs() < 1)).mean()),
+        "median_abs_gap_eod": float(lv["gap_eod"].abs().median()),
+        "median_abs_gap_next": float(lv["gap_next"].abs().median()),
+        "share_dates_within_1btc_next": float((lv["gap_next"].abs() < 1).mean()),
+        "max_abs_gap_next": float(lv["gap_next"].abs().max()),
+        "levels": lv.with_columns(pl.col("asof").cast(pl.Utf8)).to_dicts(),
+        "wallet_check_n": ck.height,
+        "wallet_check_max_abs_diff": float(ck["diff"].abs().max()) if ck.height else None,
+        "wallet_check": ck.with_columns(pl.col("asof").cast(pl.Utf8)).to_dicts(),
+    }
+
+
+def flow_panel(flows: pl.DataFrame, price: pl.DataFrame, bal: pl.DataFrame, start, end) -> pl.DataFrame:
+    f = (flows.filter(pl.col("total") != 0)  # exact 0 = US market holiday
+         .select("date", "bitb").join(price, on="date", how="left")
+         .with_columns(F=pl.col("bitb") * 1e6 / pl.col("PriceUSD"))  # BTC
+         .filter(pl.col("date").is_between(start, end)))
+    onchain = bal.select(pl.col("day").alias("date"), pl.col("flow_btc"))
+    for k in LAGS:
+        f = f.join(onchain.select(pl.col("date").dt.offset_by(f"{-k}d"), pl.col("flow_btc").alias(f"oc{k:+d}")),
+                   on="date", how="left")
+    return f.with_columns(pl.col(f"oc{k:+d}").fill_null(0.0) for k in LAGS)
+
+
+def _visibility(p: pl.DataFrame) -> dict:
+    """Regress each on-chain lag on F separately; sum of slopes = share of F that shows up on-chain."""
+    d = p.drop_nulls("F")
+    out = {"n": d.height, "by_lag": {}}
+    total = 0.0
+    for k in LAGS:
+        r = ols_hac(d[f"oc{k:+d}"].to_numpy(), d.select("F").to_numpy(), ["F"], lags=5)
+        out["by_lag"][f"{k:+d}"] = {"b": float(r.beta[1]), "t": float(r.t[1]), "r2": r.r2}
+        total += float(r.beta[1]) if k >= 0 else 0.0
+    out["share_t0_t3"] = total
+    # window sums: flows of days t..t+3 against F_t, one regression (same estimand, one SE)
+    win = d.with_columns(oc_win=pl.sum_horizontal([f"oc{k:+d}" for k in LAGS if k >= 0]))
+    r = ols_hac(win["oc_win"].to_numpy(), win.select("F").to_numpy(), ["F"], lags=5)
+    out["share_window"] = {"b": float(r.beta[1]), "t": float(r.t[1]), "r2": r.r2}
+    return out
+
+
+def v2_flows(p: pl.DataFrame) -> dict:
+    res = {"full": _visibility(p)}
+    if p.filter(pl.col("date") < IN_KIND).height > 40:
+        res["pre_inkind"] = _visibility(p.filter(pl.col("date") < IN_KIND))
+    if p.filter(pl.col("date") >= IN_KIND).height > 40:
+        res["post_inkind"] = _visibility(p.filter(pl.col("date") >= IN_KIND))
+    # big days only: is the share higher when flows are large (lumpy custody transfers)?
+    q = p["F"].abs().quantile(0.8)
+    res["big_days"] = _visibility(p.filter(pl.col("F").abs() >= q))
+    res["big_day_threshold_btc"] = float(q)
+    return res
+
+
+def v3_cumulative(p: pl.DataFrame, bal: pl.DataFrame, start, end) -> dict:
+    """Net reported flow over trading days start+1..end vs. the on-chain balance change over the same span.
+
+    Both sides settle one day late, so the balance is read at the end of start+1 and end+1.
+    """
+    one = timedelta(days=1)
+    return {"start": str(start), "end": str(end), "cum_reported_btc": float(p["F"].sum()),
+            "cum_onchain_btc": _balance_on(bal, end + one) - _balance_on(bal, start + one),
+            "corr_daily_t1": float(np.corrcoef(p["F"].to_numpy(), p["oc+1"].to_numpy())[0, 1])}
+
+
+# ---------------------------------------------------------------- latex
+
+def tex_table(v1: dict, v2: dict) -> str:
+    cols = [(k, nm) for k, nm in (("full", "Full window"), ("pre_inkind", "Cash creations"),
+                                  ("post_inkind", "In-kind allowed"), ("big_days", "Largest 20\\% of days"))
+            if k in v2]
+    lines = [r"\begin{table}[htbp]\centering\small",
+             r"\caption{G5c pilot, Bitwise BITB. Daily on-chain net flow into the issuer-published custody "
+             r"addresses (BTC) on the fund's reported daily flow (Farside, converted to BTC), one regression per "
+             r"on-chain day. Coefficients with Newey--West (5 lags) $t$-statistics. The visibility share is the "
+             r"slope of the summed flow on days $t\ldots t+3$.}\label{tab:g5c}",
+             r"\begin{tabular}{l" + "c" * len(cols) + "}", r"\toprule",
+             " & " + " & ".join(rf"\makecell{{{nm}}}" for _, nm in cols) + r" \\", r"\midrule"]
+    for k in LAGS:
+        lag = f"{k:+d}"
+        lines.append(rf"On-chain day $t{lag if k else ''}$ & "
+                     + " & ".join(f"{v2[c]['by_lag'][lag]['b']:.3f}" for c, _ in cols) + r" \\")
+        lines.append(" & " + " & ".join(f"({v2[c]['by_lag'][lag]['t']:.2f})" for c, _ in cols) + r" \\[2pt]")
+    lines += [r"\midrule",
+              r"Visibility share, days $t\ldots t+3$ & "
+              + " & ".join(f"{v2[c]['share_window']['b']:.3f}" for c, _ in cols) + r" \\",
+              " & " + " & ".join(f"({v2[c]['share_window']['t']:.2f})" for c, _ in cols) + r" \\",
+              r"$R^2$ & " + " & ".join(f"{v2[c]['share_window']['r2']:.3f}" for c, _ in cols) + r" \\",
+              r"Trading days & " + " & ".join(str(v2[c]["n"]) for c, _ in cols) + r" \\",
+              r"\bottomrule", r"\end{tabular}", r"\end{table}"]
+    return "\n".join(lines) + "\n"
+
+
+def tex_macros(v1: dict, v2: dict, v3: dict, n_addr: int, n_snap: int) -> str:
+    m = {"gcNAddr": str(n_addr), "gcNSnap": str(n_snap), "gcNLevels": str(v1["n_dates"]),
+         "gcGapEod": f"{v1['median_abs_gap_eod']:.1f}", "gcGapNext": f"{v1['median_abs_gap_next']:.1f}",
+         "gcWithinOne": f"{100 * v1['share_dates_within_1btc_next']:.0f}",
+         "gcMaxGap": f"{v1['max_abs_gap_next']:,.0f}".replace(",", "{,}"),
+         "gcStart": v3["start"], "gcEnd": v3["end"],
+         "gcCumRep": f"{v3['cum_reported_btc']:,.0f}".replace(",", "{,}"),
+         "gcCumOc": f"{v3['cum_onchain_btc']:,.0f}".replace(",", "{,}"),
+         "gcShare": f"{v2['full']['share_window']['b']:.2f}", "gcShareT": f"{v2['full']['share_window']['t']:.1f}",
+         "gcBigShare": f"{v2['big_days']['share_window']['b']:.2f}",
+         "gcWalletN": str(v1["wallet_check_n"]), "gcWalletAll": str(v1["wallet_snapshots_all_exact"]),
+         "gcWalletExact": f"{100 * v1['wallet_exact_share']:.1f}",
+         "gcSettleNext": f"{100 * v1['share_dates_settle_next']:.0f}",
+         "gcCumPct": f"{100 * v3['cum_onchain_btc'] / v3['cum_reported_btc']:.1f}",
+         "gcCorr": f"{v3['corr_daily_t1']:.2f}", "gcNDays": str(v2["full"]["n"])}
+    for k, nm in ((-1, "Lag"), (0, "Zero"), (1, "One"), (2, "Two"), (3, "Three")):
+        m[f"gcB{nm}"] = f"{v2['full']['by_lag'][f'{k:+d}']['b']:.2f}"
+    for k, tag in (("pre_inkind", "Pre"), ("post_inkind", "Post")):
+        if k in v2:
+            s = v2[k]["share_window"]
+            m |= {f"gc{tag}Share": f"{s['b']:.2f}", f"gc{tag}ShareSE": f"{s['b'] / s['t']:.2f}",
+                  f"gc{tag}N": str(v2[k]["n"]),
+                  f"gc{tag}BZero": f"{v2[k]['by_lag']['+0']['b']:.2f}",
+                  f"gc{tag}BOne": f"{v2[k]['by_lag']['+1']['b']:.2f}", f"gc{tag}TOne": f"{v2[k]['by_lag']['+1']['t']:.1f}",
+                  f"gc{tag}BTwo": f"{v2[k]['by_lag']['+2']['b']:.2f}"}
+    return "% generated by scripts/g5c_visibility.py; do not edit\n" + "".join(
+        rf"\newcommand{{\{k}}}{{{v}}}" + "\n" for k, v in m.items())
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("data_dir", type=Path)
+    ap.add_argument("out_dir", type=Path)
+    args = ap.parse_args()
+
+    labels, snaps, deltas, flows, price = load(args.data_dir)
+    bal = daily_fund_balance(deltas)
+    # Start once the published addresses hold the whole fund: before mid-February 2024 the coins sat in
+    # earlier, never-published addresses, and moving them in would look like a huge inflow.
+    lv = levels(snaps, bal)
+    start = lv.filter(pl.col("gap_next").abs() < 1)["asof"].min()
+    end = snaps.filter(pl.col("n_wallets") > 0)["wallets_asof"].drop_nulls().max()
+
+    v1 = v1_levels(snaps, deltas, bal, start)
+    p = flow_panel(flows, price, bal, start + timedelta(days=1), end)
+    v2 = v2_flows(p)
+    v3 = v3_cumulative(p, bal, start, end)
+    res = {"n_addresses": labels.height, "n_snapshots": snaps.height, "V1_levels": v1, "V2_flows": v2, "V3": v3}
+    (args.out_dir / "g5c_results.json").write_text(json.dumps(res, indent=2, default=str))
+    (args.out_dir / "tab_g5c.tex").write_text(tex_table(v1, v2))
+    (args.out_dir / "g5c_numbers.tex").write_text(tex_macros(v1, v2, v3, labels.height, snaps.height))
+
+    print(f"window {start}..{end}; {labels.height} addresses, {snaps.height} snapshots")
+    print(f"V1 levels n={v1['n_dates']} median|gap| eod={v1['median_abs_gap_eod']:.2f} next={v1['median_abs_gap_next']:.2f} "
+          f"within1={v1['share_dates_within_1btc_next']:.2f} max={v1['max_abs_gap_next']:.1f}; "
+          f"wallet check n={v1['wallet_check_n']} exact wallets={v1['wallet_exact_share']:.3f} "
+          f"all-exact snapshots={v1['wallet_snapshots_all_exact']}")
+    for k, r in v2.items():
+        if isinstance(r, dict):
+            print(f"V2 {k:<12} n={r['n']} share(t..t+3)={r['share_window']['b']:+.3f} (t={r['share_window']['t']:.1f}) "
+                  + " ".join(f"{lag}:{c['b']:+.2f}({c['t']:+.1f})" for lag, c in r["by_lag"].items()))
+    print(f"V3 cum reported={v3['cum_reported_btc']:.0f} cum onchain={v3['cum_onchain_btc']:.0f} corr(F, oc+1)={v3['corr_daily_t1']:.2f}")
+
+
+if __name__ == "__main__":
+    main()

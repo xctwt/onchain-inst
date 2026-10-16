@@ -18,6 +18,7 @@
 % Numbers quoted in the text come from the MVP run (scripts/g5_mvp.py).
 \IfFileExists{generated/g5_numbers.tex}{\input{generated/g5_numbers.tex}}{}
 \IfFileExists{generated/g5_robust_numbers.tex}{\input{generated/g5_robust_numbers.tex}}{}
+\IfFileExists{generated/g5c_numbers.tex}{\input{generated/g5c_numbers.tex}}{}
 
 \title{Caught on Chain? Calibrating On-Chain Proxies of Institutional Activity\\
   against Disclosed Institutional Flows\\[0.5em]
@@ -45,7 +46,10 @@ in rolling out-of-sample tests. The signal comes mostly from IBIT. It is stronge
 were permitted in July 2025, but placebo break dates show the same rise, so it reflects gradual
 strengthening rather than the rule change. Unsigned size buckets, the direct
 analogue of the equity template, find nothing. On-chain detection therefore needs a way to tell
-the direction of a flow (``signing''), and exchange labels currently supply it.
+the direction of a flow (``signing''), and exchange labels currently supply it. A pilot on the one
+ETF whose issuer published its custody addresses (Bitwise BITB, recovered from archived web pages)
+shows that the small exchange-flow signal reflects labels, not invisibility: \gcCumPct\% of BITB's
+reported net flow appears in its custody addresses, mostly one day after the trade.
 \end{abstract}
 
 \tableofcontents
@@ -57,6 +61,7 @@ the direction of a flow (``signing''), and exchange labels currently supply it.
 \input{sections/04-crypto-evidence}
 \input{sections/05-gap}
 \input{sections/06-mvp}
+\input{sections/06b-g5c}
 \input{sections/07-agenda}
 
 \bibliographystyle{plainnat}
