@@ -1,6 +1,6 @@
 <img src="assets/icon.svg" width="64" height="64" alt="">
 
-# onchain-inst
+# Onchain Institutional Activity Detection
 
 Research on detecting institutional activity on public blockchains.
 
