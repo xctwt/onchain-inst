@@ -1,0 +1,24 @@
+\begin{table}[htbp]\centering\small
+\caption{G5c pilot, Bitwise BITB. Daily on-chain net flow into the issuer-published custody addresses (BTC) on the fund's reported daily flow (Farside, converted to BTC), one regression per on-chain day. Coefficients with Newey--West (5 lags) $t$-statistics. The visibility share is the slope of the summed flow on days $t\ldots t+3$.}\label{tab:g5c}
+\begin{tabular}{lcccc}
+\toprule
+ & \makecell{Full window} & \makecell{Cash creations} & \makecell{In-kind allowed} & \makecell{Largest 20\% of days} \\
+\midrule
+On-chain day $t-1$ & 0.017 & 0.010 & 0.006 & 0.009 \\
+ & (0.38) & (0.18) & (0.18) & (0.25) \\[2pt]
+On-chain day $t$ & 0.176 & 0.161 & 0.178 & 0.101 \\
+ & (2.21) & (1.65) & (1.93) & (1.63) \\[2pt]
+On-chain day $t+1$ & 0.685 & 0.629 & 0.858 & 0.712 \\
+ & (5.75) & (3.82) & (15.90) & (5.99) \\[2pt]
+On-chain day $t+2$ & 0.102 & 0.117 & 0.042 & 0.083 \\
+ & (2.34) & (2.12) & (0.99) & (2.33) \\[2pt]
+On-chain day $t+3$ & 0.048 & 0.041 & 0.048 & 0.028 \\
+ & (0.98) & (0.68) & (0.72) & (0.63) \\[2pt]
+\midrule
+Visibility share, days $t\ldots t+3$ & 1.010 & 0.948 & 1.126 & 0.924 \\
+ & (6.93) & (4.97) & (10.17) & (6.45) \\
+$R^2$ & 0.161 & 0.123 & 0.381 & 0.253 \\
+Trading days & 586 & 361 & 225 & 118 \\
+\bottomrule
+\end{tabular}
+\end{table}

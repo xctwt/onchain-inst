@@ -95,6 +95,10 @@ omnibus wallets and off-chain internal ledgers. MPC signatures look the same as 
 On-chain detection therefore sees the custodian rather than the client. No academic work links
 **reported ETF creations/redemptions to custodian on-chain movements**.
 → *Contribution:* an event study of daily ETF flow data (issuer holdings files) against labeled custodian wallet movements, to measure what share of institutional flow is visible on-chain at all.
+→ *Status (2026-10-16):* pilot done for Bitwise BITB, whose issuer published its Coinbase Custody addresses (recovered from
+Wayback captures, `data/labels/bitb_custody.csv`). About 99% of its reported flow is visible on-chain, mostly one day after the
+trade. For this fund custody does **not** hide the flow; what is missing for other funds is the address labels. See
+`research/literature-review/` Section "G5c pilot".
 
 **G4. Size proxies ignore transaction structure.**
 BIS WP 1359 shows that most stablecoin transfers are legs of composite transactions. Flash loans,

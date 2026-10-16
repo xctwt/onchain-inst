@@ -85,10 +85,26 @@ version of the signing problem (G5b).
 \IfFileExists{generated/tab_g5_size.tex}{\input{generated/tab_g5_size.tex}}{}
 
 \paragraph{Layer C.} \IfFileExists{generated/tab_g5_layer_c.tex}{%
-Table~\ref{tab:g5-layer-c} compares our own Blockchair size buckets on extreme-inflow, extreme-outflow and
-quiet ETF days. \todo{interpret once the full event sample is downloaded}
+Table~\ref{tab:g5-layer-c} compares our own Blockchair size buckets on the 8 largest-inflow, 8
+largest-outflow and 8 quietest ETF days. One next-day dump (11 October 2025, after a quiet day) is
+missing. Two results stand out.
+\begin{itemize}[nosep]
+  \item \textbf{More very large transactions on big-flow days.} The number of transactions of
+    \$10M or more is about twice as high on large-inflow days as on quiet days, and about 1.4 times as
+    high on large-outflow days. The difference is clear on day $t$ and on day $t+1$.
+  \item \textbf{The very-large share rises on inflow days specifically.} Transactions of \$10M or more
+    carry a larger share of USD volume on inflow days than on outflow days, on both days. Both groups are
+    extreme-flow days, so this comparison holds market activity roughly fixed. It points to creations
+    moving coins in large lots.
+\end{itemize}
+Neither the US-session share nor the whole-BTC share of large transactions differs across groups. The
+sample is small, and the table reports 20 permutation tests. Only two results stay below a Bonferroni
+threshold of $0.05/20$, both on day $t+1$: the large-transaction count against quiet days, and the
+large-transaction share on inflow against outflow days. There are no controls: extreme ETF days are also high-volatility days,
+which raises large-transaction counts on their own. Layer C is therefore descriptive. It agrees with
+Layer A that the footprint is in direction and size together, not in size alone.
 \input{generated/tab_g5_layer_c.tex}}{%
-The Blockchair event sample is still downloading. \todo{add once complete}}
+The Blockchair event sample is not available in this build.}
 
 \subsection{Robustness}\label{sec:g5-robust}
 

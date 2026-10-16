@@ -4,11 +4,10 @@ The MVP answers the feasibility question: there is something to find. The steps 
 in order of expected payoff.
 
 \begin{enumerate}
-  \item \textbf{Measure visibility directly (G5c).} Use Arkham-labelled ETF custody addresses
-    \citep{arkham2024etf} to build daily on-chain ETF holdings. Reconcile them with issuer-reported
-    holdings. The ratio of on-chain to reported change is the visibility share. Its jump at the in-kind
-    change is a cleaner test than the exchange-flow split in Section~\ref{sec:mvp}, which could not separate
-    the rule change from a trend.
+  \item \textbf{Extend the visibility measurement to other funds (G5c).} Section~\ref{sec:g5c} measures it
+    for BITB, where the issuer published the addresses. For the other funds, use Arkham-labelled custody
+    addresses \citep{arkham2024etf}, after first checking how many of the published BITB addresses
+    Arkham's labels recover. Reconcile daily on-chain holdings with the holdings each issuer reports.
   \item \textbf{Calibration with learned weights (G5a).} Replace aggregate exchange net outflow with flows
     split by counterparty type (exchange, custodian, ETF wallet, unlabeled) and size bucket, all signed.
     Fit them to ETF creations with regularisation, and evaluate on later data and on held-out funds.

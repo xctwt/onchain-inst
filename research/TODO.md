@@ -5,16 +5,18 @@ Gap labels (G5a–G5e) refer to Section 5 of `main.tex`.
 
 ## Now: finish the MVP
 
-- [ ] Let the Blockchair event-sample download finish: 46 dumps, ~6 min each. The script resumes, so rerun
-      `scripts/g5_fetch_blockchair.py` if it stops. (5/46 done at 16:24 on 2026-10-16.)
-- [ ] Rerun `scripts/g5_mvp.py`, then interpret Layer C (size-bucket shares, US-session share and whole-BTC
-      share on inflow, outflow and quiet days) and replace the `\todo` in `sections/06-mvp.tex`.
-- [ ] Move `data/interim_fetch.log` into `data/interim/` once the download stops writing to it. It is already
-      untracked, and `*.log` is gitignored.
+- [x] Blockchair event-sample download: 45 of 46 dumps. 2025-10-11 (the day after a quiet day) is missing, and a
+      rerun of `scripts/g5_fetch_blockchair.py` would fetch it (~5 min).
+- [x] Layer C interpreted in `sections/06-mvp.tex`. There are about twice as many ≥$10M transactions on large-inflow days
+      as on quiet days, and their USD share is higher on inflow than outflow days. Only two of 20 tests pass Bonferroni,
+      and there are no volatility controls, so the result is descriptive.
+- [ ] Add volatility controls to Layer C, or fold it into a regression with the full daily Blockchair series once
+      a node or BigQuery is available (see G5a).
+- [x] The stray `data/interim_fetch.log` no longer matters: it is untracked and `*.log` is gitignored.
 - [x] Install a TeX engine and compile `main.tex`. Tectonic 0.17 is in `%LOCALAPPDATA%\Programs\tectonic`.
       The build has no overfull boxes and no BibTeX warnings. `tab:g5-signed` now puts t-statistics on their own row.
 - [x] Commit the worktree branch `research/g5-caught-on-tape` and open a PR (#2, merged). `generated/` is committed.
-- [ ] Commit this follow-up work and open a PR.
+- [x] Commit this follow-up work and open a PR (#3, merged; G5c in #5).
 - [x] Fix the polars deprecation: `Expr.cut` in `g5/buckets.py`. Replaced with plain edge comparisons rather than
       the experimental `bin_intervals`, and added a test for the bin edges.
 
@@ -51,12 +53,18 @@ Entries marked `snippet` or `memory` in `references.bib` must be checked before 
 ## Next research steps (from Section 7)
 
 ### G5c: how much ETF flow is visible on-chain (highest payoff)
-- [ ] Build a point-in-time list of ETF custody addresses: Arkham labels plus issuer disclosures. Record when
-      each address was first seen.
-- [ ] Compute daily on-chain ETF holdings and compare them with the holdings issuers report each day
+- [x] BITB pilot (Section `sec:g5c`, `scripts/g5c_*.py`). There are 165 issuer-published addresses, recovered from
+      93 Wayback captures and saved to `data/labels/bitb_custody.csv`. Reported holdings match the on-chain
+      balance one day later (median gap 0 BTC), and 99.4% of cumulative flow is visible. The daily visibility share
+      is 1.01: 0.95 before in-kind and 1.13 after, a difference within noise. After in-kind, settlement concentrates on t+1.
+- [ ] Test Arkham's ETF labels against the BITB list: how many of the 165 addresses do they recover, and how
+      soon after first use?
+- [ ] Repeat for the other funds with vendor or clustering labels. Compare against daily issuer holdings
       (iShares `asOfDate` CSV, Fidelity, etc.).
-- [ ] Measure the visibility share (on-chain change ÷ reported change), before and after the in-kind change
-      on 29 Jul 2025.
+- [ ] BITB: replace Farside $ flows with shares-outstanding × BTC-per-share from the archived pages or issuer
+      files, to remove the price-conversion noise in the share estimate.
+- [ ] The public BITB addresses receive dust deposits on weekends. Check whether anything else (beyond dust) is
+      unexplained.
 
 ### G5a: full calibration
 - [ ] Replace aggregate exchange net outflow with signed flows split by counterparty type (exchange,
@@ -67,11 +75,15 @@ Entries marked `snippet` or `memory` in `references.bib` must be checked before 
 
 ### G5b: how errors in direction (exchange labels) affect the estimate
 - [ ] Rerun with each label set: Coin Metrics, Santiment, our own clustering.
-- [ ] Corrupt labels on purpose (drop or flip x%) and trace how the fitted coefficients degrade.
+- [x] Drop labels on purpose and trace the degradation. Done on BITB's known addresses (`g5c_visibility.py`, V4): the
+      visibility share falls roughly one-for-one with coverage (0.90 / 0.77 / 0.50 / 0.24 at 10 / 25 / 50 / 75% dropped).
+- [ ] Same for *exchange* labels in the G5a/MVP regression. That needs address-level exchange labels rather than
+      vendor aggregates.
 
 ### G5d: timing
 - [ ] Align on-chain data in hours to the US trading session and the 4 pm ET NAV, instead of UTC days.
-- [ ] Estimate, per fund, the delay between a creation and the coins reaching custody.
+- [ ] Estimate, per fund, the delay between a creation and the coins reaching custody. Done for BITB: 18% same day,
+      68% at t+1 and 10% at t+2, with t+1 dominating after in-kind. Other funds need labels (see G5c).
 - [ ] Explain the negative pre-trade coefficients. Day t−2 is significant (t = −3.45 in the robustness run), and
       day t−1 is small. Do coins flow *onto* exchanges two days before large creations (AP or market-maker
       positioning, or flows that front-run the price moves ETF demand chases)?
