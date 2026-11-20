@@ -1,26 +1,29 @@
 \section{How the field currently detects institutions}\label{sec:landscape}
 
-The broader review (\texttt{docs/literature/review.md}) groups the literature into six strands. For G5,
-what matters is \emph{how} each strand decides that an actor is institutional. There are four ways, and
-none of them includes a validation step.
+Across empirical cryptocurrency research, studies infer institutional participation in four main ways.
+None of them includes an external validation step linking on-chain proxies to disclosed institutional
+positions or flows.
 
 \begin{description}[style=nextline,leftmargin=1.5em]
   \item[Size thresholds.] Transfers above \$1M are treated as institutional
-    \citep{oecd2022institutionalisation}. Vendors report similar size buckets. The cutoff is cheap and
-    transparent but has never been tested against identities. Transaction structure inflates it
-    mechanically: most stablecoin transfers are legs of composite transactions \citep{bis1359}, and
-    Bitcoin transaction totals include change outputs.
-  \item[Behavioural sophistication.] Studies of decentralised-exchange liquidity and price discovery treat
-    large, active liquidity providers or high-fee traders as ``sophisticated'' or ``institutional''
-    \citep{aquilina2024decentralised,capponi2026price}. This finds skill, not identity.
+    \citep{oecd2022institutionalisation}, and commercial vendors report similar size buckets. The cutoff
+    is cheap and transparent but has never been tested against known identities. Transaction structure
+    inflates it mechanically: nearly 60\% of Ethereum stablecoin transfer events occur inside complex,
+    multi-step transactions \citep{bis1359}, and Bitcoin transaction totals include change outputs.
+  \item[Behavioral sophistication.] Studies of decentralized-exchange liquidity and price discovery treat
+    active, professional liquidity providers as ``sophisticated'' \citep{aquilina2024decentralised} or
+    high-priority-fee traders as ``informed'' \citep{capponi2026price}. These methods identify skill or
+    information, not legal institutional identity.
   \item[Label propagation.] Address clustering seeded with known entities attributes flows to exchanges and
     large holders \citep{makarov2021blockchain,griffin2020untethered}. Commercial providers (Arkham,
     Nansen) extend this to millions of addresses. The labels are proprietary, and their accuracy is
     not published.
-  \item[Off-chain disclosure.] 13F filings \citep{huang2022marching}, ETF flow reports
-    \citep{oefele2025one,mazur2025etf} and regulatory registries \citep{saggese2026registry} give real
-    ground truth. Apart from the registry study, none of this work is linked back to on-chain flows.
+  \item[Off-chain disclosure.] Form 13F filings \citep{huang2022marching}, ETF flow reports
+    \citep{oefele2025one,mazur2025etf}, and regulatory registries \citep{saggese2026registry} provide
+    genuine ground truth. Apart from the Austrian registry study, none of this work links disclosed
+    holdings or flows back to on-chain activity.
 \end{description}
 
 The first three approaches produce high-frequency on-chain measures without ground truth. The fourth
-produces ground truth without on-chain measures. G5 is the missing link between them.
+produces ground truth without on-chain measures. Calibrating on-chain proxies against disclosed
+institutional flows is the missing link between them.

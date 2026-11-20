@@ -1,36 +1,38 @@
 \section{Introduction}\label{sec:intro}
 
-Blockchains are a complete public record of transfers, which makes it tempting to read institutional
-behaviour straight off the chain. Industry dashboards report ``whale'' transactions and ``smart-money''
-wallets. Policy work treats transfers above \$1M as institutional \citep{oecd2022institutionalisation}.
-Academic work segments liquidity providers and traders by size and sophistication
-\citep{aquilina2024decentralised,capponi2026price}. Each of these approaches defines institutions by
-a proxy. None tests the proxy against institutions' known behaviour.
+Public blockchains provide a complete record of asset transfers, making it tempting to infer
+institutional behavior directly from on-chain data. Industry dashboards report ``whale'' transactions and
+``smart-money'' wallets. Policy work treats transfers above \$1M as institutional
+\citep{oecd2022institutionalisation}. Academic studies segment decentralized-exchange liquidity providers
+and traders by size, activity, and execution priority
+\citep{aquilina2024decentralised,capponi2026price}. Each approach defines institutional or sophisticated
+activity through a proxy, yet none validates that proxy against what institutions are known to have done.
 
-Equity markets had the same problem. Before regulators released account-level data, researchers
-classified trades as institutional or retail by size. The size cutoffs were later validated against
-data with known identities \citep{lee2000inferring}. They were then turned into calibrated, time-varying
-estimators of institutional flow, fitted to low-frequency disclosed holdings \citep{campbell2009caught}.
-Whether a similar calibration is possible on-chain is the question behind gap G5 in our broader map
-(\texttt{docs/literature/review.md}):
+Equity markets faced the same problem. Before regulators released account-level data, researchers
+classified trades as institutional or retail by size. Those size cutoffs were later validated against
+datasets with known trader identities \citep{lee2000inferring} and turned into calibrated, time-varying
+estimators of institutional flow fitted to low-frequency disclosed holdings
+\citep{campbell2009caught}. Whether a similar calibration is possible on-chain is the central question of
+this paper:
 
 \begin{quote}
-\gap{G5. No ``Caught on Tape'' for crypto.} High-frequency on-chain data and low-frequency
-institutional disclosures both exist, but nobody has fitted the former to the latter.
+\gap{No ``Caught on Tape'' for crypto.} High-frequency on-chain data and low-frequency
+institutional disclosures both exist, yet no study has calibrated the former against the latter.
 \end{quote}
 
-This document does three things:
+This paper makes four contributions (a broader survey of the institutional cryptocurrency literature is
+available in the companion code repository):
 \begin{enumerate}[nosep]
-  \item It reviews the equity-market template and the literature that validated it (Section~\ref{sec:tradfi}).
-  \item It reviews the crypto evidence closest to G5: spot-ETF flow studies, 13F studies, exchange-flow
-        and order-flow studies, and the custody and ETF-mechanics facts that decide what is visible
-        on-chain (Section~\ref{sec:crypto}).
-  \item It states the gap precisely (Section~\ref{sec:gap}) and reports a feasibility MVP that tests
-        whether free on-chain data contain any trace of disclosed ETF flows (Section~\ref{sec:mvp}).
+  \item It classifies how existing crypto research identifies institutional actors and reviews the
+        equity-market calibration template alongside its validation literature
+        (Sections~\ref{sec:landscape} and~\ref{sec:tradfi}).
+  \item It surveys the cryptocurrency evidence closest to on-chain calibration---spot-ETF flow studies,
+        13F studies, exchange-flow and order-flow studies, and the custody and ETF-creation mechanics
+        that govern on-chain visibility (Section~\ref{sec:crypto})---and decomposes the calibration gap
+        into five distinct research problems (Section~\ref{sec:gap}).
+  \item It conducts a feasibility analysis on free on-chain data to test whether disclosed daily US
+        spot-bitcoin ETF flows leave a detectable footprint on-chain (Section~\ref{sec:mvp}).
+  \item It measures on-chain visibility directly for one fund whose issuer published its custody addresses
+        (Bitwise BITB), separating custodial netting from address-labeling error
+        (Section~\ref{sec:g5c}), and outlines the resulting research agenda (Section~\ref{sec:agenda}).
 \end{enumerate}
-
-\paragraph{Verification status.} This is a working draft. Each entry in \texttt{references.bib} has an
-\texttt{x-status} field. \texttt{read} means the text or abstract was checked; \texttt{biblio} means only
-the bibliographic details were confirmed; \texttt{snippet} means the source is known only from search
-summaries; \texttt{memory} means it has not been located yet. Claims resting on \texttt{snippet} or \texttt{memory}
-sources are flagged in the text and must be checked before submission.

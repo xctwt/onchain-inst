@@ -22,11 +22,11 @@ measure how well size cutoffs separate individuals from institutions. TORQ cover
 months. For small stocks they recommend an upper cutoff of \$20{,}000 (with \$2{,}500 as the lower one):
 84\% of individuals' trades fall below it, and a larger trade is individual-initiated only about 2\% of
 the time. They also find the \citet{lee1991inferring} buy/sell classification about 93\% accurate on
-unambiguous trades. (Figures as summarised by \citealp{campbell2009caught}, working-paper version.) The
+unambiguous trades (figures as summarized by \citealp{campbell2009caught}, working-paper version). The
 cutoffs work, but trades between the two cutoffs stay unclassified, and the evidence comes from a small
 sample. \citet{campbell2009caught} later find that the same \$20{,}000/\$2{,}500 rule has a
 \emph{negative} $R^2$ for quarterly changes in institutional ownership. The lesson is that the quality of
-a size proxy is an empirical question, and it can only be answered with identity data.
+a size proxy is an empirical question that can only be answered with identity data.
 
 The same validation pattern recurs in the most recent work. \citet{boehmer2021tracking} propose
 identifying retail trades from sub-penny price improvement. \citet{barber2024subpenny} then test the method
@@ -39,7 +39,7 @@ larger source of error.
 
 \subsection{Calibrating the proxy to disclosed holdings: \emph{Caught on Tape}}
 
-\citet{campbell2009caught} take the next step. Instead of fixing a size cutoff, they bin signed trades into
+\citet{campbell2009caught} (hereafter CRS) take the next step. Instead of fixing a size cutoff, they bin signed trades into
 many size buckets (19 dollar-size bins in the working paper) and let the data decide how much each bucket says about institutional trading. The
 dependent variable is the quarterly change in institutional ownership from 13F filings. The regressors are
 quarterly sums of buy and sell volume in each size bucket. The fitted coefficients map daily trade flow

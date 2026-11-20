@@ -1,31 +1,33 @@
-\section{Next steps}\label{sec:agenda}
+\section{Research agenda}\label{sec:agenda}
 
-The MVP answers the feasibility question: there is something to find. The steps below build on it,
-in order of expected payoff.
+The feasibility analysis answers the baseline question: disclosed ETF flows leave a real, properly timed
+footprint on-chain, and custody-level data show that the binding constraint is address labeling rather than
+custodial netting. The steps below build on these findings in order of expected payoff.
 
 \begin{enumerate}
-  \item \textbf{Extend the visibility measurement to other funds (G5c).} Section~\ref{sec:g5c} measures it
-    for BITB, where the issuer published the addresses. For the other funds, use Arkham-labelled custody
-    addresses \citep{arkham2024etf}, after first checking how many of the published BITB addresses
+  \item \textbf{Extend visibility measurement to other funds (G5c).} Section~\ref{sec:g5c} measures
+    visibility for BITB, where the issuer published the addresses. For the other funds, use Arkham-labeled
+    custody addresses \citep{arkham2024etf}, after first checking how many of the published BITB addresses
     Arkham's labels recover. Reconcile daily on-chain holdings with the holdings each issuer reports.
   \item \textbf{Calibration with learned weights (G5a).} Replace aggregate exchange net outflow with flows
     split by counterparty type (exchange, custodian, ETF wallet, unlabeled) and size bucket, all signed.
-    Fit them to ETF creations with regularisation, and evaluate on later data and on held-out funds.
+    Fit them to ETF creations with regularization, and evaluate on later data and on held-out funds.
     This is the full \citet{campbell2009caught} analogue.
   \item \textbf{Label-error propagation (G5b).} Re-run the calibration under several exchange label sets
-    (Coin Metrics, Santiment, own clustering), and under deliberately corrupted labels. This measures
-    how much signing error the result can tolerate.
+    (Coin Metrics, Santiment, and own clustering), and under deliberately corrupted labels. This measures
+    how much signing error the estimator can tolerate.
   \item \textbf{Lag structure (G5d).} Align on-chain activity to the US trading session in hours rather
     than UTC days, and estimate the distribution of the delay between creation and custody arrival per
     fund.
   \item \textbf{Second disclosed source (G5e).} Repeat the calibration against quarterly 13F changes in
     ETF ownership and against corporate-treasury 8-K purchase announcements. These test whether the
-    mapping generalises beyond the ETF channel.
+    mapping generalizes beyond the ETF channel.
   \item \textbf{Economic tests.} Once a calibrated daily index exists, test whether it predicts
-    returns or volatility, and whether it moves opposite to retail activity. Use point-in-time labels
-    only (gap G6).
+    returns or volatility, and whether it moves opposite to retail activity. To avoid look-ahead bias,
+    such tests must use strictly point-in-time address labels.
 \end{enumerate}
 
-\paragraph{Data needed beyond the free tier.} Full Bitcoin transaction history: a node or BigQuery
-\texttt{crypto\_bitcoin} instead of throttled dumps. A point-in-time exchange label set (own clustering,
-or a vendor snapshot with dates). Issuer holdings files for each ETF. 13F filings from EDGAR (free).
+\paragraph{Data needed beyond the free tier.} Full Bitcoin transaction history requires a Bitcoin node or
+BigQuery \texttt{crypto\_bitcoin} instead of throttled dumps, alongside a point-in-time exchange label set
+(own clustering or dated vendor snapshots), daily issuer holdings files for each ETF, and Form 13F filings
+from SEC EDGAR (free).

@@ -1,72 +1,80 @@
-\section{Crypto evidence closest to G5}\label{sec:crypto}
+\section{Crypto evidence closest to on-chain calibration}\label{sec:crypto}
 
 \subsection{Disclosed institutional flows}
 
-\paragraph{Spot ETFs.} Since 11 January 2024, US spot-bitcoin ETFs have published shares outstanding and
-holdings every trading day. Aggregators such as Farside compile these into daily net creations per fund
-\citep{farside2026}. This is the highest-frequency disclosure of institutional demand in crypto. A small
-literature studies it:
+\paragraph{Spot ETFs.} Since January 11, 2024, US spot-bitcoin ETFs have published shares outstanding and
+holdings every trading day. Aggregators such as Farside Investors compile these into daily net creations per
+fund \citep{farside2026}. This is the highest-frequency disclosure of institutional-channel demand in crypto.
+A small literature studies it:
 \begin{itemize}[nosep]
   \item \citet{oefele2025one} reviews the first year. Assets concentrate in one product, and
-    \emph{daily price changes are the main driver of daily net flows}. Flows chase returns.
+    \emph{daily price changes are the main driver of daily net flows}: flows chase returns.
   \item \citet{mazur2025etf} regress the bitcoin price \emph{level} on cumulative net ETF flows and report
     an $R^2$ of 95\%. They also find that most price changes happen outside ETF trading hours. A
-    regression of one trending level on another needs care with non-stationarity.
-  \item \citet{lim2026price} finds that the daily price impact of flows is temporary, but flows are
-    autocorrelated, so new impact arrives before earlier impact has reversed (\texttt{snippet}).
+    regression of one trending level on another requires care with non-stationarity.
+  \item \citet{lim2026price} estimates a same-day price impact of 53 basis points per \$100M of net ETF
+    flow (74 basis points under instrumental variables) and finds that each day's impact is temporary,
+    but strong flow autocorrelation brings new shocks before earlier impact reverses, creating cumulative
+    drift that mimics permanent impact.
 \end{itemize}
-All three papers relate flows to prices. \emph{None of them uses on-chain data.}
+All three papers relate flows to prices. \emph{To our knowledge, no academic study links disclosed ETF flows
+to on-chain data.}
 
-\paragraph{13F filings.} \citet{huang2022marching} use quarterly 13F holdings of crypto-linked securities
-from 2018 to 2021 to study which institutions enter crypto, before spot ETFs existed. Since 2024, 13F
-filings show who holds the ETFs. Industry analyses report that most ETF shares are held by non-filers
-(about 81\% in NYDIG's estimate from Q1 2024 filings) and that hedge funds were the largest 13F holder
-group in 2024. Industry trackers report that investment advisers overtook them in 2025 as the basis trade
-unwound.
-Much of that hedge-fund position is plausibly the long leg of a futures basis trade, not a directional
-bet \citep{nydig2024etf}. For G5, this means the 13F side mixes directional institutions with arbitrage
-positions. Daily ETF creations measure gross institutional-channel demand, not the beneficial owner.
+\paragraph{13F filings.} \citet{huang2022marching} use quarterly Form 13F holdings of crypto-linked securities
+from 2018 to 2021 to study institutional entry into crypto before spot ETFs existed. Since 2024, 13F
+filings disclose institutional holdings of the ETFs themselves. \citet{nydig2024etf} analyzes Q1 2024 13F
+filings and reports that 80.7\% (about 81\%) of ETF shares were held by non-filers, while hedge funds formed
+the largest 13F holder group (8.0\% of total ETF assets), with much of that hedge-fund position plausibly
+representing the long leg of a futures basis trade rather than an outright directional bet. Industry
+trackers report that investment advisers overtook hedge funds in 2025 as the basis trade unwound. For
+on-chain calibration, this means the 13F side mixes directional institutions with arbitrage positions, while
+daily ETF creations measure gross institutional-channel demand rather than the ultimate beneficial owner.
 
 \paragraph{Registries.} \citet{saggese2026registry} use an Austrian regulatory register of crypto-service
-provider addresses to trace BTC, ETH, USDC and USDT flows through May 2025. They separate retail-like from
-institutionally mediated counterparties and compare their responses to Terra--Luna, FTX and SVB. It is the
-only study found that joins a regulatory disclosure to on-chain flows. It identifies intermediaries,
+provider addresses to trace BTC, ETH, USDC, and USDT flows through May 2025. They separate retail-like from
+institutionally mediated counterparties and compare their responses to Terra--Luna, FTX, and SVB. It is the
+only study we found that joins a regulatory disclosure to on-chain flows. It identifies intermediaries,
 however, not institutional principals.
 
 \subsection{On-chain flow measures}
 
 \paragraph{Exchange flows and signed order flow.} Using trades from 34 exchanges, \citet{makarov2020trading}
 show that a common component of signed volume across exchanges explains 80\% of bitcoin returns.
-\citet{anastasopoulos2026order} find that ``world'' order flow, aggregated across 11 currencies, explains
-and predicts the cross-section of cryptocurrency returns. Neither uses on-chain data. On the chain itself,
-\citet{makarov2021blockchain} attribute flows to exchanges and large holders through clustering, which
-gives the exchange labels that commercial ``exchange netflow'' metrics rely on. These metrics are widely
-used in industry, but no academic test of exchange netflows against a known institutional quantity was
-found.
+\citet{anastasopoulos2026order} aggregate signed cryptocurrency exchange volume (from CryptoCompare) across
+11 fiat quote currencies---the G10 currencies plus the South Korean won---into ``world'' order flow, and find
+that it explains and predicts the cross-section of cryptocurrency returns. Neither study uses on-chain data.
+On the chain itself, \citet{makarov2021blockchain} attribute flows to exchanges and large holders through
+clustering, providing the exchange-labeling methodology on which commercial ``exchange netflow'' metrics
+rely. These metrics are widely used in industry, but to our knowledge no academic study has tested exchange
+netflows against a disclosed institutional quantity.
 
 \paragraph{Whale metrics.} Vendors publish daily counts and volumes of transactions above \$100k or \$1M
 \citep{santiment2026}. The only academic study found in this area is a Philadelphia Fed working
 paper \citep{philfed2026whale}. It defines a whale as a wallet, other than an exchange or smart contract,
-that made at least one transfer above \$50M. It measures non-whale activity in 15-minute windows up to an
+that made at least one transfer above \$50M, and measures non-whale activity in 15-minute windows up to an
 hour after public Whale Alert posts. In bitcoin, alerts draw in previously inactive holders and non-whales
-trade in the whale's direction; in Ethereum, participation barely changes. It studies the reaction to
-whales; it does not check who the whales are.
+trade in the whale's direction; in Ethereum, participation barely changes. The paper studies the market
+reaction to whales; it does not check who the whales are.
 
 \subsection{What makes ETF flows visible on-chain}
 
 Whether disclosed ETF flows leave an on-chain trace depends on custody and on how creations work.
 
 \begin{description}[style=nextline,leftmargin=1.5em]
-  \item[Custody concentration.] Coinbase is custodian for most US spot-bitcoin ETFs, reportedly
-    about 80\% of ETF-held BTC (industry sources, \texttt{snippet}). Arkham labels custody addresses for
-    all US spot-bitcoin ETFs \citep{arkham2024etf}. The labels are known to be incomplete for some
+  \item[Custody concentration.] Across Q3 2026 Form 10-Q filings (as of September 30, 2026; 1.28 million
+    BTC held across the 11 active US spot-bitcoin ETFs), Coinbase Custody holds between 81.4\% and 85.7\%
+    of ETF-held bitcoin: 81.4\% in funds where Coinbase is the sole active custodian (IBIT, GBTC, BTC, BITB,
+    EZBC, BTCO, and BTCW) and up to 85.7\% including three funds that split custody across Coinbase and
+    additional custodians without disclosing the allocation (ARKB, HODL, and BRRR). Fidelity's FBTC (14.3\%)
+    holds its coins with Fidelity Digital Assets. Arkham labels custody addresses for all original US
+    spot-bitcoin ETFs \citep{arkham2024etf}, though commercial labels are known to be incomplete for some
     funds.
-  \item[Cash creations (January 2024 -- 28 July 2025).] Authorised participants delivered cash. The
+  \item[Cash creations (January 2024 -- July 28, 2025).] Authorized participants delivered cash. The
     issuer then bought bitcoin, typically through the custodian's prime broker, and the coins moved
-    into custody once the trade settled, about one day later. Part of that purchase can be netted
+    into custody once the trade settled, about one day later. Part of that purchase could be netted
     inside the exchange's internal ledger and never touch the chain.
-  \item[In-kind creations (from 29 July 2025).] The SEC permitted in-kind creations and redemptions
-    for crypto ETPs \citep{sec2025inkind}. Authorised participants can now deliver coins directly, and
+  \item[In-kind creations (from July 29, 2025).] The SEC permitted in-kind creations and redemptions
+    for crypto ETPs \citep{sec2025inkind}. Authorized participants can now deliver coins directly, and
     those coins often come from exchange wallets. This predicts \emph{more} on-chain visibility of ETF
     flows after the change, and a more exchange-outflow-like footprint.
 \end{description}
