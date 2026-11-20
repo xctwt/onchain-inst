@@ -2,61 +2,60 @@
 
 \subsection{Trade size as an identity proxy}
 
-Before account-level data were available, equity researchers inferred who traded from the size of each
-trade. Small trades were attributed to individuals and large trades to institutions. Trades were signed
-as buyer- or seller-initiated with the \citet{lee1991inferring} algorithm. This produced daily measures
-of retail and institutional order imbalance. Two results built on these measures matter here:
+Before account-level equity data became available, researchers inferred trader identity from trade size,
+attributing small trades to individuals and large trades to institutions. Signing each trade as buyer- or
+seller-initiated via the \citet{lee1991inferring} algorithm produced daily measures of retail and
+institutional order imbalance. Two foundational findings illustrate the payoff of these measures:
 
 \begin{itemize}[nosep]
   \item \citet{hvidkjaer2008small} shows that sell-initiated small-trade volume predicts higher future
-    returns than buy-initiated small-trade volume, over horizons up to two years.
-  \item \citet{barber2009retail} show that small-trade imbalance tracks the imbalance of actual retail
-    brokerage accounts. This is an early external validation of a size proxy. They also show that the
-    imbalance predicts returns: positively over a week, negatively over a year.
+    stock returns than buy-initiated small-trade volume over horizons up to two years.
+  \item \citet{barber2009retail} provide an early external validation, showing that small-trade order
+    imbalance tracks the imbalance of actual retail brokerage accounts and predicts returns positively
+    over one week and negatively over one year.
 \end{itemize}
 
 \subsection{Validating the proxy against known identities}
 
-\citet{lee2000inferring} use the TORQ sample, which records the identity type behind NYSE orders, to
-measure how well size cutoffs separate individuals from institutions. TORQ covers 144 NYSE stocks over three
-months. For small stocks they recommend an upper cutoff of \$20{,}000 (with \$2{,}500 as the lower one):
-84\% of individuals' trades fall below it, and a larger trade is individual-initiated only about 2\% of
-the time. They also find the \citet{lee1991inferring} buy/sell classification about 93\% accurate on
-unambiguous trades (figures as summarized by \citealp{campbell2009caught}, working-paper version). The
-cutoffs work, but trades between the two cutoffs stay unclassified, and the evidence comes from a small
-sample. \citet{campbell2009caught} later find that the same \$20{,}000/\$2{,}500 rule has a
-\emph{negative} $R^2$ for quarterly changes in institutional ownership. The lesson is that the quality of
-a size proxy is an empirical question that can only be answered with identity data.
+\citet{lee2000inferring} evaluate trade-size cutoffs directly using the TORQ dataset, which records
+investor type behind orders across 144 NYSE stocks over three months. For small stocks they recommend an
+upper cutoff of \$20{,}000 and a lower cutoff of \$2{,}500: 84\% of individual trades fall below the
+threshold, and trades above it are individual-initiated only about 2\% of the time; they also find the
+\citet{lee1991inferring} buy/sell rule roughly 93\% accurate on unambiguous trades (as summarized in the
+working-paper version of \citealp{campbell2009caught}). Yet trades between the two cutoffs remain
+unclassified, and the evidence comes from a small sample. When \citet{campbell2009caught} test the same
+\$20{,}000/\$2{,}500 rule on quarterly changes in institutional ownership, it delivers a \emph{negative}
+$R^2$. Whether a size proxy works is therefore an empirical question that only identity data can settle.
 
-The same validation pattern recurs in the most recent work. \citet{boehmer2021tracking} propose
-identifying retail trades from sub-penny price improvement. \citet{barber2024subpenny} then test the method
-with 85{,}000 trades they placed themselves. The algorithm identifies only about 35\% of those trades as
-retail and signs about 28\% of the identified trades in the wrong direction. A quote-midpoint signing rule
-cuts the signing error to about 5\%. Two lessons carry over to
-on-chain work. Classifiers that look sensible can fail badly when validated. And getting the
-\emph{direction} of a trade right is a separate problem from identifying the trader, and it can be the
-larger source of error.
+The same validation cycle recurs in modern retail-trading proxies. \citet{boehmer2021tracking} propose
+identifying retail equity trades from sub-penny price improvement, which \citet{barber2024subpenny} then
+audit using 85{,}000 trades placed directly by the authors. The algorithm flags only about 35\% of those
+trades as retail and signs roughly 28\% of identified trades in the wrong direction, whereas a
+quote-midpoint signing rule cuts signing error to about 5\%. Two lessons carry directly to on-chain
+research: plausible classifiers can fail severely when validated against ground truth, and inferring trade
+\emph{direction} is a distinct problem from identifying the trader---often the larger source of error.
 
 \subsection{Calibrating the proxy to disclosed holdings: \emph{Caught on Tape}}
 
-\citet{campbell2009caught} (hereafter CRS) take the next step. Instead of fixing a size cutoff, they bin signed trades into
-many size buckets (19 dollar-size bins in the working paper) and let the data decide how much each bucket says about institutional trading. The
-dependent variable is the quarterly change in institutional ownership from 13F filings. The regressors are
-quarterly sums of buy and sell volume in each size bucket. The fitted coefficients map daily trade flow
-into an estimate of daily institutional flow. They then use these daily estimates to study institutional
-trading around earnings announcements and its relation to returns.
+\citet{campbell2009caught} (hereafter CRS) move from fixed cutoffs to econometric calibration. Rather than
+imposing a size threshold, CRS sort signed trades into granular dollar-size buckets (19 bins in the working
+paper) and regress quarterly changes in Form~13F institutional ownership on quarterly sums of buy and sell
+volume in each bucket. The fitted coefficients map daily trade flow into an estimate of daily institutional
+flow, which CRS use to study institutional trading around earnings announcements and its relation to
+returns.
 
-Three features of the design matter for a crypto version:
+Three features of the CRS design are central to an on-chain adaptation:
 \begin{enumerate}[nosep]
-  \item \textbf{Low-frequency truth, high-frequency proxy.} The disclosure only needs to be correct at
-    the frequency at which it is observed. The tape supplies the timing within the period.
-  \item \textbf{The data choose the size mapping.} No bucket is assumed to be institutional in advance.
-  \item \textbf{Signed flow.} The regressors are buy and sell volume, not total volume. Without trade
-    signing, a bucket's volume cannot separate institutional buying from institutional selling.
+  \item \textbf{Low-frequency truth, high-frequency proxy.} Institutional disclosures need only be accurate
+    at their reporting frequency; high-frequency transaction data supply within-period timing.
+  \item \textbf{Data-driven size weights.} No transaction-size bucket is assumed institutional a priori.
+  \item \textbf{Signed flow.} Regressors measure buy and sell volume separately rather than total volume;
+    unsigned bucket volume cannot distinguish institutional buying from institutional selling.
 \end{enumerate}
 
-The third feature has no direct on-chain counterpart. A blockchain transfer has no aggressor side.
-Whether coins moving between two unlabeled addresses are a purchase or a sale depends on who the
-counterparties are. In practice, on-chain analysis recovers direction mainly from exchange labels:
-coins leaving an exchange suggest buying, and coins arriving suggest selling. Section~\ref{sec:mvp}
-shows that this is decisive empirically.
+That third requirement has no direct blockchain counterpart. Because a blockchain transfer has no aggressor
+side, whether coins moving between two unlabeled addresses represent a purchase or a sale depends on who
+controls the addresses. In practice, on-chain analysis recovers direction primarily from exchange address
+labels: outflows from exchanges indicate net buying, while inflows indicate net selling. As
+Section~\ref{sec:mvp} confirms, this distinction is decisive empirically. We next survey the cryptocurrency
+studies and institutional market mechanics closest to this framework.

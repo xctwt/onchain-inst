@@ -9,6 +9,7 @@
 \usepackage{enumitem}
 \usepackage[round,authoryear]{natbib}
 \usepackage{xcolor}
+\PassOptionsToPackage{hyphens}{url}
 \usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
 
 \setlength{\tabcolsep}{4pt}
@@ -34,23 +35,22 @@
 
 \begin{abstract}
 \noindent
-Empirical research on public blockchains typically identifies institutional activity through
-transaction-size thresholds, trading sophistication, or proprietary address labels, without validating
-these proxies against known institutional holdings or flows. Equity-market research solved the analogous
-problem by calibrating trade-size proxies against disclosed institutional holdings, most prominently in
-\citet{campbell2009caught}. We review that equity template and its validation literature alongside the
-closest cryptocurrency studies, and find no work that calibrates on-chain metrics against disclosed
-institutional flows. Since January 2024, daily net creations of US spot-bitcoin ETFs have provided a
-high-frequency disclosed benchmark. In a feasibility analysis using free on-chain data over \gFullN{}
-trading days, signed exchange net outflows on the ETF trade date and the following day explain daily ETF
-creations beyond returns, volume, and lagged flows ($\Delta R^2 = \gFullDR$, placebo \gFullP), with gains
-persisting in rolling out-of-sample tests. The signal is concentrated in IBIT and strengthens over time,
-though placebo break tests show no discrete break when in-kind creations were permitted in July 2025. By
-contrast, unsigned transaction-size buckets---the direct analogue of equity size cutoffs---have no
-explanatory power, demonstrating that flow direction (``signing'') is essential on-chain. Finally, a
-custody-address visibility pilot using Bitwise's (BITB) issuer-published wallet addresses recovers
-\gcCumPct\% of cumulative reported net flows on-chain, mostly at a one-day lag. For this fund, ETF flows are visible on-chain, and the binding constraint
-for calibration is address-label coverage rather than custodial netting.
+Empirical research on public blockchains routinely identifies institutional activity using size
+thresholds, behavioral sophistication, or proprietary address labels, without validating these proxies
+against known institutional holdings or flows. Equity-market research solved the analogous problem by
+calibrating trade-size proxies against disclosed holdings, most prominently in \citet{campbell2009caught}.
+Reviewing that equity template alongside the closest cryptocurrency studies reveals no work calibrating
+on-chain metrics against disclosed institutional flows. Since January 2024, daily net creations of US
+spot-bitcoin ETFs have provided a high-frequency disclosed benchmark. Over \gFullN{} trading days using free
+on-chain data, signed exchange net outflows on the ETF trade date and the following day explain daily ETF
+net creations beyond returns, spot volume, and lagged flows ($\Delta R^2 = \gFullDR$, placebo \gFullP),
+with gains persisting in rolling out-of-sample tests. Though modest in magnitude, the signal is
+concentrated in IBIT and strengthens over time, while placebo break tests find no discrete jump after
+in-kind creations were permitted in July 2025. By contrast, unsigned transaction-size buckets---the direct
+analog of equity size cutoffs---have no explanatory power, showing that flow signing is essential on-chain.
+Finally, a custody-address pilot for one fund, Bitwise's BITB, recovers \gcCumPct\% of cumulative reported
+net flows on-chain, mostly at a one-day lag. For BITB, flows are visible on-chain, and the binding
+constraint for calibration is address-label coverage rather than custodial netting.
 \end{abstract}
 
 \tableofcontents

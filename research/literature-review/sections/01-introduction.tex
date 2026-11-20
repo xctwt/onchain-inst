@@ -1,38 +1,49 @@
 \section{Introduction}\label{sec:intro}
 
-Public blockchains provide a complete record of asset transfers, making it tempting to infer
-institutional behavior directly from on-chain data. Industry dashboards report ``whale'' transactions and
-``smart-money'' wallets. Policy work treats transfers above \$1M as institutional
-\citep{oecd2022institutionalisation}. Academic studies segment decentralized-exchange liquidity providers
-and traders by size, activity, and execution priority
-\citep{aquilina2024decentralised,capponi2026price}. Each approach defines institutional or sophisticated
-activity through a proxy, yet none validates that proxy against what institutions are known to have done.
+Public blockchains record every asset transfer openly, inviting researchers and policymakers to infer
+institutional behavior directly from on-chain data. Industry dashboards track ``whale'' transfers and
+``smart-money'' wallets; policy reports treat transfers above \$1M as institutional
+\citep{oecd2022institutionalisation}; and academic studies classify decentralized-exchange traders by size,
+activity, and execution priority \citep{aquilina2024decentralised,capponi2026price}. None validates its
+proxy against known institutional activity. Equity microstructure solved the analogous problem by auditing
+size cutoffs against known trader identities \citep{lee2000inferring} and calibrating trade-size bins to
+quarterly Form~13F disclosures \citep{campbell2009caught}. This paper asks whether an equivalent on-chain
+calibration is feasible.
 
-Equity markets faced the same problem. Before regulators released account-level data, researchers
-classified trades as institutional or retail by size. Those size cutoffs were later validated against
-datasets with known trader identities \citep{lee2000inferring} and turned into calibrated, time-varying
-estimators of institutional flow fitted to low-frequency disclosed holdings
-\citep{campbell2009caught}. Whether a similar calibration is possible on-chain is the central question of
-this paper:
+The question matters because unvalidated ``institutional'' labels are risky. Equity audits show that
+intuitive classifiers can fail severely in recall and trade-direction signing once checked against true
+identities \citep{campbell2009caught,barber2024subpenny}. Conversely, a calibrated daily on-chain index
+would enable standard empirical tests---whether institutional crypto flows lead prices, react to news, or
+trade against retail---and extend monitoring to institutions that do not disclose daily holdings.
 
-\begin{quote}
-\gap{No ``Caught on Tape'' for crypto.} High-frequency on-chain data and low-frequency
-institutional disclosures both exist, yet no study has calibrated the former against the latter.
-\end{quote}
+We address this gap in three steps. First, we classify existing detection methods, review the equity
+calibration template, survey the closest crypto studies, and decompose the calibration gap into five
+subproblems. Second, we pair daily net creations (creations minus redemptions) of US spot-bitcoin ETFs
+since January 2024 with three layers of free on-chain data over \gFullN{} trading days to test whether
+signed exchange net outflows and unsigned size buckets explain ETF flows beyond returns, spot volume, and
+lagged flows. Third, we measure custody visibility directly for the one US fund whose issuer published its
+custody addresses, Bitwise's BITB.
 
-This paper makes four contributions (a broader survey of the institutional cryptocurrency literature is
-available in the companion code repository):
-\begin{enumerate}[nosep]
-  \item It classifies how existing crypto research identifies institutional actors and reviews the
-        equity-market calibration template alongside its validation literature
-        (Sections~\ref{sec:landscape} and~\ref{sec:tradfi}).
-  \item It surveys the cryptocurrency evidence closest to on-chain calibration---spot-ETF flow studies,
-        13F studies, exchange-flow and order-flow studies, and the custody and ETF-creation mechanics
-        that govern on-chain visibility (Section~\ref{sec:crypto})---and decomposes the calibration gap
-        into five distinct research problems (Section~\ref{sec:gap}).
-  \item It conducts a feasibility analysis on free on-chain data to test whether disclosed daily US
-        spot-bitcoin ETF flows leave a detectable footprint on-chain (Section~\ref{sec:mvp}).
-  \item It measures on-chain visibility directly for one fund whose issuer published its custody addresses
-        (Bitwise BITB), separating custodial netting from address-labeling error
-        (Section~\ref{sec:g5c}), and outlines the resulting research agenda (Section~\ref{sec:agenda}).
-\end{enumerate}
+Three results stand out. First, signed exchange net outflows on the trade date and the next day add
+statistically significant, though modest, explanatory power for daily ETF net creations
+($\Delta R^2 = \gFullDR$, placebo \gFullP; \gFullResid\% of unexplained variance). The signal peaks at day
+$t+1$ ($\hat\beta_1 = \gFullBOne$, $t = \gFullTOne$), holds across two exchange-label vendors, and improves
+rolling out-of-sample forecasts (expanding $R^2 = \gRoExpR$, rolling $\gRoRollR$); it is concentrated in
+IBIT and strengthens over time, though placebo tests find no discrete break after July 2025 in-kind
+creations. Second, unsigned size buckets---the direct analog of equity cutoffs---have no explanatory power
+($\Delta R^2 = \gSizeDR$, placebo \gSizeP), showing that flow signing is essential on-chain. Third, for
+BITB, transfers into the \gcNAddr{} published custody addresses recover \gcCumPct\% of cumulative reported
+net flows (visibility share \gcShare, $t = \gcShareT$), mostly at a one-day lag, and randomly dropping
+addresses reduces measured visibility roughly one-for-one. For this fund, custodial netting does not hide
+flows---address-label coverage is the binding constraint.
+
+Relative to \citet{campbell2009caught}, we identify what transfers to blockchains and what changes:
+on-chain transfers lack an aggressor side (requiring counterparty labels to sign flows), settle with
+multi-day lags, and depend on custody structure. Relative to crypto studies that relate ETF flows only to
+prices \citep{oefele2025one,mazur2025etf,lim2026price}, study Form~13F holdings off-chain
+\citep{huang2022marching}, link only intermediary registries to chain flows \citep{saggese2026registry}, or
+use unvalidated cutoffs and clusters \citep{oecd2022institutionalisation,makarov2021blockchain,philfed2026whale},
+we provide the first empirical bridge between disclosed ETF flows and on-chain data.
+Sections~\ref{sec:landscape}--\ref{sec:gap} develop the literature review and five-part gap;
+Sections~\ref{sec:mvp} and~\ref{sec:g5c} report the feasibility analysis and BITB pilot; and
+Section~\ref{sec:agenda} outlines the resulting research agenda.
