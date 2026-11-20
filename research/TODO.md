@@ -54,6 +54,12 @@ Entries marked `snippet` or `memory` in `references.bib` must be checked before 
 - [ ] Optional: replace the NYDIG figure with our own EDGAR count (this overlaps with G5e).
 - [x] Search again for any 2026 paper linking ETF flows to on-chain or custody data (2026-11-20): searched arXiv, OpenAlex, CrossRef, NBER/Fed/BIS. No paper calibrates on-chain/exchange/custody proxies against disclosed ETF flows. Closest 2026 working papers (abstracts read via CrossRef): Kuczara (2026, `10.2139/ssrn.6280358`, tests 47 on-chain metrics before/after ETF launch without ETF flow data) and Fabuš et al. (2026, `10.2139/ssrn.7545019`, timestamp alignment and cash vs. in-kind regimes without on-chain data).
 - [x] Look for an academic study of the "Coinbase premium" (2026-11-20): searched arXiv, OpenAlex, CrossRef, and web. Still no peer-reviewed academic study found—only industry indicators (e.g. CryptoQuant Coinbase Premium Index); closest peer-reviewed papers study regional premia such as the Kimchi premium.
+- [x] Literature expansion (2026-11-20): added and verified 18 references across Sections 2–4 (each checked via CrossRef DOI metadata and an authoritative abstract from CrossRef, RePEc/EconPapers, OpenAlex, arXiv, SpringerLink, or BIS):
+      - Clustering & transaction graph (Section 2): `reid2013anonymity`, `ron2013quantitative`, `meiklejohn2013fistful`, `harrigan2016unreasonable`, `moser2022resurrecting`.
+      - Trade-direction signing audits (Section 3): `ellis2000accuracy`, `easley2012flow`, `chakrabarty2015evaluating`.
+      - Pre-ETF vehicles, futures basis, and spot ETFs (Section 4.1): `almudhaf2018pricing`, `chen2025market`, `hornback2025spot`, `schmeling2026crypto`.
+      - Crypto network factors and retail vs. large-holder flows (Section 4.2): `liu2021risks`, `auer2026crypto`.
+      - ETF creation/redemption and AP mechanics (Section 4.3): `bendavid2018etfs`, `petajisto2017inefficiencies`, `pan2017etf`, `evans2026operational`.
 
 ## Next research steps (from Section 7)
 
