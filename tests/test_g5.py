@@ -51,3 +51,34 @@ def test_bucket_edges_are_left_closed():
     d = daily_size_buckets(txs).row(0, named=True)
     assert [d[f"n_{b}"] for b in bucket_labels()] == [1, 1, 1, 1, 0, 1]  # the null row lands in no bucket
     assert d["n_tx"] == len(edges)
+
+
+def test_hac_lincomb_matches_single_coefficient():
+    import numpy as np
+
+    from onchain_inst.g5.stats import ols_hac
+
+    rng = np.random.default_rng(0)
+    X = rng.normal(size=(300, 2))
+    y = 1.0 + 0.5 * X[:, 0] + 0.25 * X[:, 1] + rng.normal(size=300)
+    r = ols_hac(y, X, ["a", "b"], lags=3)
+    est, se = r.lincomb({"a": 1.0})
+    assert abs(est - r.beta[1]) < 1e-12 and abs(se - r.se[1]) < 1e-12
+    est2, se2 = r.lincomb({"a": 1.0, "b": 1.0})
+    assert abs(est2 - (r.beta[1] + r.beta[2])) < 1e-12 and se2 > 0
+
+
+def test_table_labels_are_math_not_code_names():
+    import sys
+    from pathlib import Path
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    from g5_mvp import controls_note, var_label
+
+    assert var_label("netout_cm_t+1") == r"$\mathit{NetOut}^{\mathrm{CM}}_{t+1}$"
+    assert var_label("netout_cm_t0") == r"$\mathit{NetOut}^{\mathrm{CM}}_{t}$"
+    assert var_label("netout_san_t-1") == r"$\mathit{NetOut}^{\mathrm{San}}_{t-1}$"
+    assert var_label("F_lag1") == r"$F_{t-1}$"
+    note = controls_note(["F_lag1", "ret", "log_spot_vol"], ["F_lag1"])
+    assert note.endswith(r"Not shown: $r_t$, $\log V_t$.")
+    assert controls_note(["F_lag1"], []).endswith(r"$F_{t-1}$ (coefficients not shown).")

@@ -1,30 +1,30 @@
 \begin{table}[htbp]\centering\small
-\caption{Signed test. Daily spot-ETF net creations (thousand BTC) on controls and exchange net outflows (thousand BTC) on calendar days $t-1\ldots t+2$, under Coin Metrics (CM) or Santiment (San) exchange labels. Coefficients, with Newey--West (5 lags) $t$-statistics in parentheses. Placebo: on-chain block circularly shifted by $\geq$30 days, 500 draws.}\label{tab:g5-signed}
+\caption{Signed test. Daily spot-ETF net creations $F_t$ (thousand BTC) on controls and exchange net outflows $\mathit{NetOut}_{t+k}$ (thousand BTC) on calendar days $t-1\ldots t+2$, under Coin Metrics (CM) or Santiment (San) exchange labels. $r_t$ is the daily log return and $V_t$ reported spot volume (USD). All regressions include a constant and the controls $F_{t-1}$, $r_t$, $r_{t-1}$, $r_{t-2}$, $|r_t|$, $\log V_t$. Not shown: $r_{t-1}$, $r_{t-2}$, $\log V_t$. Coefficients, with Newey--West (5 lags) $t$-statistics in parentheses. Placebo: on-chain block circularly shifted by $\geq$30 days, 500 draws.}\label{tab:g5-signed}
 \begin{tabular}{lccccc}
 \toprule
- & \makecell{CM\\full sample} & \makecell{CM\\cash creations\\to 28 Jul 2025} & \makecell{CM\\in-kind allowed\\from 29 Jul 2025} & \makecell{CM\\Santiment\\window} & \makecell{San\\Santiment\\window} \\
+ & \makecell{CM\\full sample} & \makecell{CM\\cash creations\\to Jul 28, 2025} & \makecell{CM\\in-kind allowed\\from Jul 29, 2025} & \makecell{CM\\Santiment\\window} & \makecell{San\\Santiment\\window} \\
 \midrule
-\texttt{F\_lag1} & 0.350 & 0.399 & 0.195 & 0.098 & 0.120 \\
+$F_{t-1}$ & 0.350 & 0.399 & 0.195 & 0.098 & 0.120 \\
  & (9.86) & (9.57) & (2.46) & (1.19) & (1.46) \\[2pt]
-\texttt{ret} & 63.340 & 57.905 & 68.904 & 67.099 & 75.257 \\
+$r_t$ & 63.340 & 57.905 & 68.904 & 67.099 & 75.257 \\
  & (13.40) & (10.24) & (8.17) & (6.98) & (9.18) \\[2pt]
-\texttt{absret} & -6.513 & -12.709 & 9.734 & 11.896 & 13.891 \\
+$|r_t|$ & -6.513 & -12.709 & 9.734 & 11.896 & 13.891 \\
  & (-0.82) & (-1.68) & (0.75) & (0.82) & (0.98) \\[2pt]
-\texttt{netout\_cm\_t-1} & -0.044 & -0.004 & -0.032 & -0.021 &  \\
+$\mathit{NetOut}^{\mathrm{CM}}_{t-1}$ & -0.044 & -0.004 & -0.032 & -0.021 &  \\
  & (-1.77) & (-0.15) & (-0.79) & (-0.41) &  \\[2pt]
-\texttt{netout\_cm\_t0} & 0.049 & 0.031 & 0.113 & 0.131 &  \\
+$\mathit{NetOut}^{\mathrm{CM}}_{t}$ & 0.049 & 0.031 & 0.113 & 0.131 &  \\
  & (2.28) & (1.25) & (3.17) & (2.86) &  \\[2pt]
-\texttt{netout\_cm\_t+1} & 0.079 & 0.065 & 0.127 & 0.130 &  \\
+$\mathit{NetOut}^{\mathrm{CM}}_{t+1}$ & 0.079 & 0.065 & 0.127 & 0.130 &  \\
  & (3.75) & (2.58) & (4.03) & (3.72) &  \\[2pt]
-\texttt{netout\_cm\_t+2} & 0.011 & 0.013 & 0.020 & 0.011 &  \\
+$\mathit{NetOut}^{\mathrm{CM}}_{t+2}$ & 0.011 & 0.013 & 0.020 & 0.011 &  \\
  & (0.38) & (0.34) & (0.59) & (0.28) &  \\[2pt]
-\texttt{netout\_san\_t-1} &  &  &  &  & 0.002 \\
+$\mathit{NetOut}^{\mathrm{San}}_{t-1}$ &  &  &  &  & 0.002 \\
  &  &  &  &  & (0.04) \\[2pt]
-\texttt{netout\_san\_t0} &  &  &  &  & 0.073 \\
+$\mathit{NetOut}^{\mathrm{San}}_{t}$ &  &  &  &  & 0.073 \\
  &  &  &  &  & (1.82) \\[2pt]
-\texttt{netout\_san\_t+1} &  &  &  &  & 0.155 \\
+$\mathit{NetOut}^{\mathrm{San}}_{t+1}$ &  &  &  &  & 0.155 \\
  &  &  &  &  & (3.79) \\[2pt]
-\texttt{netout\_san\_t+2} &  &  &  &  & -0.025 \\
+$\mathit{NetOut}^{\mathrm{San}}_{t+2}$ &  &  &  &  & -0.025 \\
  &  &  &  &  & (-0.58) \\[2pt]
 \midrule
 $N$ & 690 & 385 & 305 & 225 & 225 \\

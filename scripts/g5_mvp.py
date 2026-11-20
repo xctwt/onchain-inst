@@ -177,6 +177,40 @@ def _fmt_p(p: float) -> str:
     return f"$<${1 / N_PLACEBO:.3f}" if p == 0 else f"{p:.3f}"
 
 
+_BASE_LABELS = {
+    "F_lag1": r"$F_{t-1}$", "absF_lag1": r"$|F_{t-1}|$", "ret": r"$r_t$", "ret_lag1": r"$r_{t-1}$",
+    "ret_lag2": r"$r_{t-2}$", "ret_lag3": r"$r_{t-3}$", "absret": r"$|r_t|$", "absret_lag1": r"$|r_{t-1}|$",
+    "absret_lag2": r"$|r_{t-2}|$", "log_spot_vol": r"$\log V_t$", "log_spot_vol_lag1": r"$\log V_{t-1}$",
+}
+_ONCHAIN_LABELS = {"netout_cm": r"\mathit{NetOut}^{\mathrm{CM}}", "netout_san": r"\mathit{NetOut}^{\mathrm{San}}",
+                   "logv_1m_up": r"\log\mathit{Vol}^{>\$1\mathrm{M}}",
+                   "logv_100k_1m": r"\log\mathit{Vol}^{\$100\mathrm{k}\text{--}1\mathrm{M}}",
+                   "logv_0_100k": r"\log\mathit{Vol}^{<\$100\mathrm{k}}"}
+
+
+def var_label(v: str) -> str:
+    """Printable math label for a regressor name such as `netout_cm_t+1` or `ret_lag1`."""
+    if v in _BASE_LABELS:
+        return _BASE_LABELS[v]
+    for stem, sym in _ONCHAIN_LABELS.items():
+        if v.startswith(stem + "_t"):
+            k = v[len(stem) + 2:] or "0"
+            return rf"${sym}_{{t{'' if k == '0' else k}}}$"
+    return rf"\texttt{{{v.replace('_', r'\_')}}}"
+
+
+def controls_note(controls: list[str], shown: list[str]) -> str:
+    """Sentence listing every control, flagging the ones the table does not print."""
+    hidden = [c for c in controls if c not in shown]
+    s = "All regressions include a constant and the controls " + ", ".join(var_label(c) for c in controls)
+    if len(hidden) == len(controls):
+        return s + " (coefficients not shown)."
+    s += "."
+    if hidden:
+        s += " Not shown: " + ", ".join(var_label(c) for c in hidden) + "."
+    return s
+
+
 def tex_incremental(rows: list[tuple[str, dict]], show: list[str], label: str, caption: str) -> str:
     cols = "l" + "c" * len(rows)
     lines = [r"\begin{table}[htbp]\centering\small", rf"\caption{{{caption}}}\label{{{label}}}",
@@ -185,7 +219,7 @@ def tex_incremental(rows: list[tuple[str, dict]], show: list[str], label: str, c
     for v in show:  # coefficient, with its t-statistic on the row below
         b = [f"{r['coef'][v]['b']:.3f}" if v in r["coef"] else "" for _, r in rows]
         t = [f"({r['coef'][v]['t']:.2f})" if v in r["coef"] else "" for _, r in rows]
-        lines.append(rf"\texttt{{{v.replace('_', r'\_')}}} & " + " & ".join(b) + r" \\")
+        lines.append(var_label(v) + " & " + " & ".join(b) + r" \\")
         lines.append(" & " + " & ".join(t) + r" \\[2pt]")
     lines.append(r"\midrule")
     for key, nm, f in (("n", "$N$", "{:d}"), ("r2_base", "$R^2$ controls only", "{:.3f}"),
@@ -275,22 +309,27 @@ def main():
     }
     (args.out_dir / "g5_mvp_results.json").write_text(json.dumps(res, indent=2, default=str))
 
+    signed_shown = ["F_lag1", "ret", "absret"]
     (args.out_dir / "tab_g5_signed.tex").write_text(tex_incremental(
         [("CM\\\\full sample", res["A_full_cm"]),
-         ("CM\\\\cash creations\\\\to 28 Jul 2025", res["A_pre_inkind"]),
-         ("CM\\\\in-kind allowed\\\\from 29 Jul 2025", res["A_post_inkind"]),
+         ("CM\\\\cash creations\\\\to Jul 28, 2025", res["A_pre_inkind"]),
+         ("CM\\\\in-kind allowed\\\\from Jul 29, 2025", res["A_post_inkind"]),
          ("CM\\\\Santiment\\\\window", res["B_cm_same_window"]),
          ("San\\\\Santiment\\\\window", res["B_san"])],
-        ["F_lag1", "ret", "absret", *cm_leads, *san_leads], "tab:g5-signed",
-        r"Signed test. Daily spot-ETF net creations (thousand BTC) on controls and exchange net outflows "
-        r"(thousand BTC) on calendar days $t-1\ldots t+2$, under Coin Metrics (CM) or Santiment (San) exchange "
-        r"labels. Coefficients, with Newey--West (5 lags) $t$-statistics in parentheses. "
+        [*signed_shown, *cm_leads, *san_leads], "tab:g5-signed",
+        r"Signed test. Daily spot-ETF net creations $F_t$ (thousand BTC) on controls and exchange net outflows "
+        r"$\mathit{NetOut}_{t+k}$ (thousand BTC) on calendar days $t-1\ldots t+2$, under Coin Metrics (CM) or "
+        r"Santiment (San) exchange labels. $r_t$ is the daily log return and $V_t$ reported spot volume (USD). "
+        + controls_note(CONTROLS, signed_shown) +
+        r" Coefficients, with Newey--West (5 lags) $t$-statistics in parentheses. "
         r"Placebo: on-chain block circularly shifted by $\geq$30 days, 500 draws."))
     (args.out_dir / "tab_g5_size.tex").write_text(tex_incremental(
         [("$|F_t|$ on size buckets\\\\Santiment window", res["B_size_abs"])],
         [*ABS_CONTROLS, *size_vars], "tab:g5-size",
-        r"Unsigned size-bucket test (the CRS analogue). Absolute ETF flow on log USD transaction volume "
-        r"by transaction size, days $t$ and $t+1$."))
+        r"Unsigned size-bucket test (the CRS analog). Absolute ETF flow $|F_t|$ on log USD transaction volume "
+        r"by transaction size (Santiment), days $t$ and $t+1$. "
+        + controls_note(ABS_CONTROLS, [*ABS_CONTROLS]) +
+        r" Newey--West (5 lags) $t$-statistics in parentheses."))
     if res["C_events"]:
         (args.out_dir / "tab_g5_layer_c.tex").write_text(tex_layer_c(res["C_events"]))
     (args.out_dir / "g5_numbers.tex").write_text(tex_macros(res))

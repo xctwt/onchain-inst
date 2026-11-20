@@ -12,6 +12,12 @@ class OLS:
     se: np.ndarray
     r2: float
     n: int
+    cov: np.ndarray | None = None  # HAC covariance of beta (constant first)
+
+    def lincomb(self, w: dict[str, float]) -> tuple[float, float]:
+        """Estimate and HAC standard error of sum(w[name] * beta[name])."""
+        a = np.array([w.get(nm, 0.0) for nm in self.names])
+        return float(a @ self.beta), float(np.sqrt(a @ self.cov @ a))
 
     @property
     def t(self) -> np.ndarray:
@@ -38,7 +44,7 @@ def ols_hac(y: np.ndarray, X: np.ndarray, names: list[str], lags: int = 5) -> OL
         meat += (1 - k / (lags + 1)) * (g + g.T)
     cov = bread @ meat @ bread
     r2 = 1 - (u @ u) / ((y - y.mean()) @ (y - y.mean()))
-    return OLS(["const", *names], beta, np.sqrt(np.diag(cov)), float(r2), len(y))
+    return OLS(["const", *names], beta, np.sqrt(np.diag(cov)), float(r2), len(y), cov)
 
 
 def oos_r2(y: np.ndarray, pred: np.ndarray, benchmark: np.ndarray) -> float:
