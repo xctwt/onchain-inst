@@ -9,47 +9,48 @@
 \usepackage{enumitem}
 \usepackage[round,authoryear]{natbib}
 \usepackage{xcolor}
+\PassOptionsToPackage{hyphens}{url}
 \usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
 
 \setlength{\tabcolsep}{4pt}
 \newcommand{\gap}[1]{\textbf{#1}}
-\newcommand{\todo}[1]{\textcolor{red!70!black}{[#1]}}
 
-% Numbers quoted in the text come from the MVP run (scripts/g5_mvp.py).
+% Numbers quoted in the text come from the generated analysis outputs.
 \IfFileExists{generated/g5_numbers.tex}{\input{generated/g5_numbers.tex}}{}
 \IfFileExists{generated/g5_robust_numbers.tex}{\input{generated/g5_robust_numbers.tex}}{}
 \IfFileExists{generated/g5c_numbers.tex}{\input{generated/g5c_numbers.tex}}{}
 
-\title{Caught on Chain? Calibrating On-Chain Proxies of Institutional Activity\\
-  against Disclosed Institutional Flows\\[0.5em]
-  \large Literature review focused on gap G5, with a feasibility MVP}
-\author{onchain-inst working draft}
-\date{16 October 2026}
+\title{Caught on Chain? Calibrating On-Chain Proxies of\\
+  Institutional Activity against Disclosed Institutional Flows\\[0.5em]
+  \large A Review and Feasibility Evidence from US Spot-Bitcoin ETFs}
+\author{%
+  [Student Name]\thanks{[Affiliation]. Email: \texttt{[email]}.}% TODO(author): fill in
+  \and
+  [Professor Name]\thanks{[Affiliation]. Email: \texttt{[email]}.}% TODO(author): fill in
+}
+\date{November 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
 \noindent
-Research on institutional activity on public blockchains identifies ``institutions'' by transaction size,
-by trading sophistication, or by proprietary address labels. None of these proxies has been checked
-against what institutions are known to have done. Equity-market research faced the same problem with
-trade-size proxies and solved it by calibrating them against disclosed holdings, most prominently in
-\citet{campbell2009caught}. This review surveys that template and its validation literature, then
-the crypto literature that comes closest to it. We find no study that calibrates on-chain activity
-against disclosed institutional flows. That is gap G5 of our wider literature map. Since January 2024 the data
-for such a calibration exist: US spot-bitcoin ETFs report net creations every trading day, and those
-creations must eventually move coins on-chain. A feasibility MVP on free data finds that exchange net
-outflows on the ETF trade date and the following day explain ETF creations beyond returns, volume and
-lagged flows ($\Delta R^2 = \gFullDR$ on \gFullN{} trading days, placebo \gFullP), and the gain holds up
-in rolling out-of-sample tests. The signal comes mostly from IBIT. It is stronger after in-kind creations
-were permitted in July 2025, but placebo break dates show the same rise, so it reflects gradual
-strengthening rather than the rule change. Unsigned size buckets, the direct
-analogue of the equity template, find nothing. On-chain detection therefore needs a way to tell
-the direction of a flow (``signing''), and exchange labels currently supply it. A pilot on the one
-ETF whose issuer published its custody addresses (Bitwise BITB, recovered from archived web pages)
-shows that the small exchange-flow signal reflects labels, not invisibility: \gcCumPct\% of BITB's
-reported net flow appears in its custody addresses, mostly one day after the trade.
+Empirical research on public blockchains routinely identifies institutional activity using size
+thresholds, behavioral sophistication, or proprietary address labels, without validating these proxies
+against known institutional holdings or flows. Equity-market research solved the analogous problem by
+calibrating trade-size proxies against disclosed holdings, most prominently in \citet{campbell2009caught}.
+Reviewing that equity template alongside the closest cryptocurrency studies reveals no work calibrating
+on-chain metrics against disclosed institutional flows. Since January 2024, daily net creations of US
+spot-bitcoin ETFs have provided a high-frequency disclosed benchmark. Over \gFullN{} trading days using free
+on-chain data, signed exchange net outflows on the ETF trade date and the following day explain daily ETF
+net creations beyond returns, spot volume, and lagged flows ($\Delta R^2 = \gFullDR$, placebo \gFullP),
+with gains persisting in rolling out-of-sample tests. Though modest in magnitude, the signal is
+concentrated in IBIT and strengthens over time, while placebo break tests find no discrete jump after
+in-kind creations were permitted in July 2025. By contrast, unsigned transaction-size buckets---the direct
+analog of equity size cutoffs---have no explanatory power, showing that flow signing is essential on-chain.
+Finally, a custody-address pilot for one fund, Bitwise's BITB, recovers \gcCumPct\% of cumulative reported
+net flows on-chain, mostly at a one-day lag. For BITB, flows are visible on-chain, and the binding
+constraint for calibration is address-label coverage rather than custodial netting.
 \end{abstract}
 
 \tableofcontents
@@ -63,6 +64,19 @@ reported net flow appears in its custody addresses, mostly one day after the tra
 \input{sections/06-mvp}
 \input{sections/06b-g5c}
 \input{sections/07-agenda}
+
+\section*{Data and code availability}
+
+All analysis code, data-fetching scripts, and replication instructions are publicly available at
+\url{https://github.com/xctwt/onchain-inst} (code released under the MIT License; paper text under
+CC BY 4.0). The generated LaTeX tables and summary macros used in this paper
+(\texttt{research/literature-review/generated/}) and the point-in-time Bitwise BITB custody address list
+recovered from Wayback Machine archives (\texttt{data/labels/bitb\_custody.csv}) are committed directly
+to the repository, allowing the paper to be compiled without re-fetching external data. Raw third-party
+datasets from Farside Investors, Blockchair, Coin Metrics, Santiment, mempool.space, and SEC EDGAR are
+not redistributed in the repository, but can be reproduced using the provided scripts
+(\texttt{scripts/g5\_*.py} and \texttt{scripts/g5c\_*.py}); see \texttt{research/README.md} in the
+repository for exact reproduction commands and free-tier API constraints.
 
 \bibliographystyle{plainnat}
 \bibliography{references}

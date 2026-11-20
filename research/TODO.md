@@ -1,6 +1,6 @@
 # TODO
 
-Working list for the G5 deep-dive (`research/literature-review/`). Updated 2026-10-16.
+Working list for the G5 deep-dive (`research/literature-review/`). Updated 2026-11-20.
 Gap labels (G5a–G5e) refer to Section 5 of `main.tex`.
 
 ## Now: finish the MVP
@@ -32,23 +32,28 @@ Entries marked `snippet` or `memory` in `references.bib` must be checked before 
 - [x] Boehmer, Jones, Zhang & Zhang 2021: JF 76(5), 2249-2305, confirmed.
 - [x] Mazur & Polyzos: published in J. Alternative Investments 27(4). The 95% R² is from the price level on
       cumulative flows, i.e. levels on levels.
-- [ ] Lim 2026: still unread. SSRN returns 403 and no other copy was found. Read it in a browser.
+- [x] Lim 2026 (2026-11-20): abstract verified via CrossRef (`10.2139/ssrn.6592830`, earlier version `6564338`; SSRN direct page still returns 403). Confirms 53 bps/$100M OLS (74 bps IV) same-day impact, temporary daily impact masked by flow autocorrelation, and Databento ETF/price data (no on-chain data). Note: SSRN 5452994 is Mazur & Polyzos (2025), not Lim (2026).
 - [x] Makarov & Schoar 2020: a common component of signed volume explains 80% of returns. JFE 135(2), 293-319.
 - [x] Anastasopoulos et al. 2026: JFM 79, 101047 (the DOI resolves).
-- [ ] Anastasopoulos et al. 2026: check in the full text whether the "world order flow in 11 currencies" is crypto
-      exchange flow or FX flow.
+- [x] Anastasopoulos et al. 2026 (2026-11-20): confirmed from the EFMA 2025 conference PDF (`OrderFlowpaper.pdf`, pp. 10–11) that the 11-currency "world order flow" is signed cryptocurrency exchange volume from CryptoCompare denominated in G10 currencies + KRW (82 coins, 300+ exchanges), NOT FX order flow. Paper description updated.
 - [x] Philadelphia Fed WP 26-42: read. The authors are Hazen, Jagtiani and Mester, and the title is "How Do Large,
       Sophisticated Cryptocurrency Trades Impact Broader DeFi Market Dynamics?". The $50M whale rule is confirmed.
 - [x] Saggese et al. 2026: the exact title is "Stablecoins under Stress in a National Economy: ..." (the old one was
       paraphrased).
-- [ ] Coinbase share of ETF custody (~80%): so far backed only by Armstrong's remark and a Bitwise estimate in secondary
-      coverage. Rebuild it from issuer 10-K filings (custodian of each fund times its holdings).
-- [x] NYDIG 13F ownership: 81% held by non-filers in Q1 2024, confirmed through secondary coverage. The NYDIG page now
-      returns 404. The text now notes that advisers overtook hedge funds in 2025.
+- [x] Coinbase share of ETF custody (~80%) (2026-11-20): rebuilt directly from all 11 active US spot-bitcoin ETFs' Q3 2026 Form 10-Q filings (as of 2026-09-30; 1,279,972 BTC total; DEFI liquidated/deregistered Aug–Sep 2026). Coinbase Custody holds 81.39% (1,041,795 BTC) as sole active custodian (IBIT, GBTC, BTC, BITB, EZBC, BTCO, BTCW) and up to 85.69% (1,096,805 BTC) including funds with undisclosed multi-custodian splits (ARKB, HODL, BRRR). FBTC (14.31%, 183,167 BTC) uses Fidelity Digital Assets. Updated Section 4.
+- [x] NYDIG 13F ownership (2026-11-20): original 17 May 2024 piece by Greg Cipolaro read in full via Wayback Machine (`20240525091017id_`); 80.7% (~81%, $47.6B) non-filers and 8.0% ($4.7B) hedge funds confirmed directly.
+- [x] Remaining `snippet`/`memory`/pages entries in `references.bib` (2026-11-20):
+      - `lee1991inferring`: verified via CrossRef (`10.1111/j.1540-6261.1991.tb02683.x`, JF 46(2), 733–746).
+      - `griffin2020untethered`: pages 1913–1964 verified via CrossRef (`10.1111/jofi.12903`).
+      - `cong2023wash`: pages 6427–6454 verified via CrossRef (`10.1287/mnsc.2021.02709`).
+      - `sec2025inkind`: full Press Release 2025-101 (29 July 2025) verified via Wayback Machine (`20250729230432id_`).
+      - `arkham2024etf`: full announcement (31 Jan 2024) verified via Wayback Machine (`20241208010737id_`).
+      - `bis1359`: verified on `bis.org/publ/work1359.htm` (11 June 2026); added five named authors (Schär, Kosse, Rice, Shirakami, Siridhasanakul) and sharpened Section 2 claim ("nearly 60% of Ethereum stablecoin transfer events occur inside complex, multi-step transactions").
+      - `capponi2026price`: verified via CrossRef (`10.1093/rfs/hhag002`, RFS Advance Access 19 Jan 2026; still no volume/issue/pages); sharpened Section 2 ("informed" traders).
+      - `aquilina2024decentralised`: verified on `bis.org/publ/work1227.htm` (19 Nov 2024; no journal version found).
 - [ ] Optional: replace the NYDIG figure with our own EDGAR count (this overlaps with G5e).
-- [ ] Search again for any 2026 paper that links ETF flows to on-chain or custody data. None found as of 2026-10-16
-      (only press coverage of individual IBIT-to-Coinbase-Prime transfers). Repeat before submission.
-- [ ] Look for an academic study of the "Coinbase premium". Still only industry write-ups as of 2026-10-16.
+- [x] Search again for any 2026 paper linking ETF flows to on-chain or custody data (2026-11-20): searched arXiv, OpenAlex, CrossRef, NBER/Fed/BIS. No paper calibrates on-chain/exchange/custody proxies against disclosed ETF flows. Closest 2026 working papers (abstracts read via CrossRef): Kuczara (2026, `10.2139/ssrn.6280358`, tests 47 on-chain metrics before/after ETF launch without ETF flow data) and Fabuš et al. (2026, `10.2139/ssrn.7545019`, timestamp alignment and cash vs. in-kind regimes without on-chain data).
+- [x] Look for an academic study of the "Coinbase premium" (2026-11-20): searched arXiv, OpenAlex, CrossRef, and web. Still no peer-reviewed academic study found—only industry indicators (e.g. CryptoQuant Coinbase Premium Index); closest peer-reviewed papers study regional premia such as the Kimchi premium.
 
 ## Next research steps (from Section 7)
 
@@ -104,7 +109,7 @@ Entries marked `snippet` or `memory` in `references.bib` must be checked before 
       change. 41% of placebo break dates show a rise at least as large, and the interactions are not
       significant. The text and abstract now say "grows over time" rather than "quadruples after in-kind".
 - [x] Repeat per fund (R2). IBIT carries the signal and ARKB is weak. FBTC (Fidelity custody) and GBTC show none.
-- [ ] Verify each fund's current custodian(s) from 10-K filings; the table uses the custodian at launch.
+- [x] Verify each fund's current custodian(s) from Q3 2026 10-Q filings (2026-11-20): IBIT, FBTC, GBTC, and BITB remain actively custodied with their launch primary custodians (IBIT/GBTC added Anchorage as additional/alternative; FBTC added BitGo as additional); ARKB now splits custody across Coinbase, BitGo, and Anchorage without disclosing shares. Noted in Section 6.4.
 - [x] Day-of-week dummies, on-chain days t−3/t−2, and HAC lags of 5/10/20 (R3). Days t and t+1 are unchanged.
 - [x] Out-of-sample with daily refitting from 2025 (R4). OOS R² is 0.041 with an expanding window and 0.055 with a
       250-day rolling window.
