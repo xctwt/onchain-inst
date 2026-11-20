@@ -3,6 +3,8 @@ name = "onchain-inst"
 version = "0.1.0"
 description = "Research toolkit for detecting institutional activity on public blockchains"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.11"
 dependencies = [
     "numpy>=2.4.6",

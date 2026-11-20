@@ -1,0 +1,36 @@
+# TODO(author): replace the bracketed placeholders and add the arXiv identifier once assigned.
+cff-version: 1.2.0
+message: "If you use this code or its results, please cite the paper below."
+title: "onchain-inst: research toolkit for detecting institutional activity on public blockchains"
+type: software
+license: MIT
+repository-code: "https://github.com/xctwt/onchain-inst"
+authors:
+  - given-names: "[Student Given Name]"
+    family-names: "[Student Family Name]"
+    affiliation: "[Affiliation]"
+  - given-names: "[Professor Given Name]"
+    family-names: "[Professor Family Name]"
+    affiliation: "[Affiliation]"
+keywords:
+  - bitcoin
+  - spot ETF
+  - on-chain analytics
+  - institutional investors
+  - market microstructure
+preferred-citation:
+  type: article
+  title: "Caught on Chain? Calibrating On-Chain Proxies of Institutional Activity against Disclosed Institutional Flows"
+  authors:
+    - given-names: "[Student Given Name]"
+      family-names: "[Student Family Name]"
+      affiliation: "[Affiliation]"
+    - given-names: "[Professor Given Name]"
+      family-names: "[Professor Family Name]"
+      affiliation: "[Affiliation]"
+  year: 2026
+  status: preprint
+  # identifiers:
+  #   - type: other
+  #     value: "arXiv:XXXX.XXXXX"
+  license: CC-BY-4.0
