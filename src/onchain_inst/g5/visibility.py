@@ -134,3 +134,19 @@ def daily_fund_balance(deltas: pl.DataFrame) -> pl.DataFrame:
     return (full.join(d, on="day", how="left")
             .with_columns(pl.col("flow_btc").fill_null(0.0), pl.col("n_tx").fill_null(0))
             .with_columns(balance_btc=pl.col("flow_btc").cum_sum()))
+
+
+def trading_window_flows(deltas: pl.DataFrame, trade_dates: list) -> pl.DataFrame:
+    """Net flow into the address set (BTC) per trading-day window, aligned to the 4 pm ET NAV cutoff.
+
+    Window i covers (16:00 ET on trading day i-1, 16:00 ET on trading day i], so weekends and holidays
+    fall into the next trading day's window instead of forming calendar days of their own. Transfers
+    after the last cutoff are dropped. Internal transfers cancel, as in `daily_fund_balance`.
+    """
+    cut = (pl.DataFrame({"date": trade_dates}).sort("date")
+           .with_columns(cutoff=pl.col("date").cast(pl.Datetime("us")).dt.offset_by("16h")
+                         .dt.replace_time_zone("America/New_York").dt.convert_time_zone("UTC")))
+    per_tx = deltas.group_by("txid").agg(pl.col("delta_sat").sum(), pl.col("time").first()).sort("time")
+    tagged = per_tx.join_asof(cut.select("cutoff", "date"), left_on="time", right_on="cutoff", strategy="forward")
+    w = tagged.drop_nulls("date").group_by("date").agg(flow_btc=pl.col("delta_sat").sum() / 1e8)
+    return cut.select("date").join(w, on="date", how="left").with_columns(pl.col("flow_btc").fill_null(0.0))
