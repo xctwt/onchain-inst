@@ -192,7 +192,7 @@ def r5_pretrade(p: pl.DataFrame, data_dir: Path, q: float = 0.1, n_boot: int = 2
 def tex_pretrade(r5: dict) -> str:
     ev = r5["events"]
     cols = [("creations", "Largest creations"), ("redemptions", "Largest redemptions"), ("all_days", "All days")]
-    lines = [r"\begin{table}[htbp]\centering\small",
+    lines = [r"\begin{table*}[!t]\centering\small",
              r"\caption{Exchange net outflow around the largest ETF flow days. Abnormal Coin Metrics exchange net "
              r"outflow (thousand BTC) on calendar day $t+k$ relative to ETF trade day $t$: outflow minus its mean over "
              rf"days $t-33\ldots t-4$. Event days are the top and bottom {100 * r5['event_quantile']:.0f}\% of daily "
@@ -208,7 +208,7 @@ def tex_pretrade(r5: dict) -> str:
                      + r" \\")
         lines.append(" & " + " & ".join(f"[{ev[c][key]['lo']:+.2f}, {ev[c][key]['hi']:+.2f}]" for c, _ in cols)
                      + r" \\[2pt]")
-    lines += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
+    lines += [r"\bottomrule", r"\end{tabular}", r"\end{table*}"]
     return "\n".join(lines) + "\n"
 
 
@@ -222,7 +222,7 @@ def _row(name: str, r: dict) -> str:
 
 def tex_robust(res: dict) -> str:
     r1, r2, r3, r5 = res["R1_inkind"], res["R2_funds"], res["R3_spec"], res["R5_pretrade"]
-    lines = [r"\begin{table}[htbp]\centering\small",
+    lines = [r"\begin{table*}[!t]\centering\small",
              r"\caption{Robustness of the signed test (Coin Metrics labels). $\Delta R^2$ over the controls from "
              r"adding exchange net outflow $\mathit{NetOut}_{t+k}$ on calendar days $t-1\ldots t+2$; coefficients "
              r"($t$-statistics) on days $t-1$, $t$ and $t+1$ ($\mathit{NetOut}_{t+2}$ is included but not shown). "
@@ -242,7 +242,7 @@ def tex_robust(res: dict) -> str:
              _row("HAC 20 lags", r3["hac20"]), _row("Day-of-week dummies", r3["dow"]),
              _row(r"On-chain $t-3$, $t-2$ added", r3["more_lags"]),
              _row(r"\makecell[l]{On-chain $t-3$, $t-2$,\\volatility controls}", r5["vol_controls"]),
-             r"\bottomrule", r"\end{tabular}", r"\end{table}"]
+             r"\bottomrule", r"\end{tabular}", r"\end{table*}"]
     return "\n".join(lines) + "\n"
 
 

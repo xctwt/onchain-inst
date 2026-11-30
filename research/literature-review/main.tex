@@ -1,84 +1,75 @@
-\documentclass[11pt,a4paper]{article}
+\documentclass[conference]{IEEEtran}
 
-\usepackage[T1]{fontenc}
-\usepackage[utf8]{inputenc}
-\usepackage{lmodern}
-\usepackage[margin=2.5cm]{geometry}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{newtxtext,newtxmath}  % Times, as IEEEtran expects
+\else
+  \usepackage{fontspec}
+  \setmainfont{texgyretermes}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold,
+    ItalicFont=*-italic, BoldItalicFont=*-bolditalic]  % Times clone for XeTeX/LuaTeX (e.g. Tectonic)
+\fi
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs,makecell,array}
+\usepackage{graphicx}
 \usepackage{enumitem}
-\usepackage[round,authoryear]{natbib}
+\usepackage[numbers,sort&compress]{natbib}
 \usepackage{xcolor}
 \PassOptionsToPackage{hyphens}{url}
 \usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
 
 \setlength{\tabcolsep}{4pt}
-\newcommand{\gap}[1]{\textbf{#1}}
 
-% Numbers quoted in the text come from the generated analysis outputs.
+% Every number quoted in the text comes from the generated analysis outputs (see generated/).
 \IfFileExists{generated/g5_numbers.tex}{\input{generated/g5_numbers.tex}}{}
 \IfFileExists{generated/g5_robust_numbers.tex}{\input{generated/g5_robust_numbers.tex}}{}
 \IfFileExists{generated/g5c_numbers.tex}{\input{generated/g5c_numbers.tex}}{}
 
-\title{Caught on Chain? Calibrating On-Chain Proxies of\\
-  Institutional Activity against Disclosed Institutional Flows\\[0.5em]
-  \large A Review and Feasibility Evidence from US Spot-Bitcoin ETFs}
-\author{%
-  [Student Name]\thanks{[Affiliation]. Email: \texttt{[email]}.}% TODO(author): fill in
-  \and
-  [Professor Name]\thanks{[Affiliation]. Email: \texttt{[email]}.}% TODO(author): fill in
-}
-\date{November 2026}
-
 \begin{document}
+
+\title{Caught on Chain? Checking On-Chain Signals of\\Institutional Activity against Bitcoin ETF Flows}
+
+% TODO(authors): fill in every team member, in the agreed order.
+\author{%
+  \IEEEauthorblockN{[Team member 1]}
+  \IEEEauthorblockA{[Department], [University]\\
+  {[City], [Country]}\\
+  {[email]}}
+  \and
+  \IEEEauthorblockN{[Team member 2]}
+  \IEEEauthorblockA{[Department], [University]\\
+  {[City], [Country]}\\
+  {[email]}}
+}
+
 \maketitle
 
-\begin{abstract}
-\noindent
-Empirical research on public blockchains routinely identifies institutional activity using size
-thresholds, behavioral sophistication, or proprietary address labels, without validating these proxies
-against known institutional holdings or flows. Equity-market research solved the analogous problem by
-calibrating trade-size proxies against disclosed holdings, most prominently in \citet{campbell2009caught}.
-Reviewing that equity template alongside the closest cryptocurrency studies reveals no work calibrating
-on-chain metrics against disclosed institutional flows. Since January 2024, daily net creations of US
-spot-bitcoin ETFs have provided a high-frequency disclosed benchmark. Over \gFullN{} trading days using free
-on-chain data, signed exchange net outflows on the ETF trade date and the following day explain daily ETF
-net creations beyond returns, spot volume, and lagged flows ($\Delta R^2 = \gFullDR$, placebo \gFullP),
-with gains persisting in rolling out-of-sample tests. Though modest in magnitude, the signal is
-concentrated in IBIT and strengthens over time, while placebo break tests find no discrete jump after
-in-kind creations were permitted in July 2025. By contrast, unsigned transaction-size buckets---the direct
-analog of equity size cutoffs---have no explanatory power, showing that flow signing is essential on-chain.
-Finally, a custody-address pilot for one fund, Bitwise's BITB, recovers \gcCumPct\% of cumulative reported
-net flows on-chain, mostly at a one-day lag. For BITB, flows are visible on-chain, and the binding
-constraint for calibration is address-label coverage rather than custodial netting.
-\end{abstract}
+\input{sections/0-abstract}
 
-\tableofcontents
-\bigskip
-
-\input{sections/01-introduction}
-\input{sections/02-landscape}
-\input{sections/03-tradfi-template}
-\input{sections/04-crypto-evidence}
-\input{sections/05-gap}
-\input{sections/06-mvp}
-\input{sections/06b-g5c}
-\input{sections/07-agenda}
+\input{sections/1-introduction}
+\input{sections/2-background}
+\input{sections/3-method}
+\input{sections/4-results}
+\input{sections/5-discussion}
+\input{sections/6-conclusion}
 
 \section*{Data and code availability}
+All code, the committed analysis inputs, and exact reproduction steps are at
+\url{https://github.com/xctwt/onchain-inst}. Every table, figure and number in this paper is written by a
+script in that repository (\texttt{scripts/g5\_*.py}, \texttt{scripts/g5c\_*.py}); the analysis inputs
+used for this version are committed under \texttt{data/snapshot/}, so the results can be regenerated
+without downloading anything. Code is released under the MIT License and the paper text under CC BY 4.0.
 
-All analysis code, data-fetching scripts, and replication instructions are publicly available at
-\url{https://github.com/xctwt/onchain-inst} (code released under the MIT License; paper text under
-CC BY 4.0). The generated LaTeX tables and summary macros used in this paper
-(\texttt{research/literature-review/generated/}) and the point-in-time Bitwise BITB custody address list
-recovered from Wayback Machine archives (\texttt{data/labels/bitb\_custody.csv}) are committed directly
-to the repository, allowing the paper to be compiled without re-fetching external data. Raw third-party
-datasets from Farside Investors, Blockchair, Coin Metrics, Santiment, mempool.space, and SEC EDGAR are
-not redistributed in the repository, but can be reproduced using the provided scripts
-(\texttt{scripts/g5\_*.py} and \texttt{scripts/g5c\_*.py}); see \texttt{research/README.md} in the
-repository for exact reproduction commands and free-tier API constraints.
+\section*{Acknowledgment}
+% TODO(authors): make sure this statement describes how you actually used AI tools; the course requires it.
+\emph{Use of AI tools.} As required by the course policy, we declare that AI language-model assistants
+were used in this project: to help write, test and debug the analysis code, to draft and edit the
+wording of the paper, and to check bibliographic records against publisher databases. The authors
+reviewed all text and code, re-ran every analysis from the repository, and take full responsibility for
+the content.
 
-\bibliographystyle{plainnat}
+\bibliographystyle{IEEEtranN}
 \bibliography{references}
 
 \end{document}

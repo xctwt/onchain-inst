@@ -227,7 +227,7 @@ def tex_table(v1: dict, v2: dict) -> str:
     cols = [(k, nm) for k, nm in (("full", "Full window"), ("pre_inkind", "Cash creations"),
                                   ("post_inkind", "In-kind allowed"), ("big_days", "Largest 20\\% of days"))
             if k in v2]
-    lines = [r"\begin{table}[htbp]\centering\small",
+    lines = [r"\begin{table*}[!t]\centering\small",
              r"\caption{G5c pilot, Bitwise BITB. Daily on-chain net flow into the issuer-published custody "
              r"addresses (BTC) on the fund's reported daily flow (Farside, converted to BTC), one regression per "
              r"on-chain day. Coefficients with Newey--West (5 lags) $t$-statistics. The visibility share is the "
@@ -245,14 +245,14 @@ def tex_table(v1: dict, v2: dict) -> str:
               " & " + " & ".join(f"({v2[c]['share_window']['t']:.2f})" for c, _ in cols) + r" \\",
               r"$R^2$ & " + " & ".join(f"{v2[c]['share_window']['r2']:.3f}" for c, _ in cols) + r" \\",
               r"Trading days & " + " & ".join(str(v2[c]["n"]) for c, _ in cols) + r" \\",
-              r"\bottomrule", r"\end{tabular}", r"\end{table}"]
+              r"\bottomrule", r"\end{tabular}", r"\end{table*}"]
     return "\n".join(lines) + "\n"
 
 
 def tex_table_v5(v2: dict, v5: dict) -> str:
     """Calendar-day (UTC) alignment vs. 4 pm ET trading-day windows, plus the distributed-lag fit."""
     cal, nav, dl = v2["full"], v5, v5["distributed_lag"]
-    lines = [r"\begin{table}[htbp]\centering\small",
+    lines = [r"\begin{table*}[!t]\centering\small",
              r"\caption{BITB visibility under two time alignments. Left: on-chain flow on UTC calendar day $t+k$ "
              r"(Table~\ref{tab:g5c}). Right: on-chain flow in the trading-day window ending at 4 pm ET on trading "
              r"day $t+k$ (weekends and holidays roll into the next window). Each row is a separate regression on the "
@@ -280,7 +280,7 @@ def tex_table_v5(v2: dict, v5: dict) -> str:
         c = dl["coef"][x]
         lines.append(rf"{nm} & & & {c['b']:.3f} ({c['t']:.2f}) & \\")
     lines += [rf"Visibility share (sum) & & & {dl['share']:.3f} ({dl['share_t']:.2f}) & {dl['r2']:.3f} \\",
-              r"\bottomrule", r"\end{tabular}", r"\end{table}"]
+              r"\bottomrule", r"\end{tabular}", r"\end{table*}"]
     return "\n".join(lines) + "\n"
 
 
