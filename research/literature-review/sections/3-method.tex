@@ -1,121 +1,127 @@
-\section{Data and Method}\label{sec:method}
+\section{Our data and approach}\label{sec:method}
 
 \subsection{Data}
 
-All data are free and were downloaded on October 16, 2026. The exact files used are committed to the
-repository, so every result can be regenerated without downloading anything.
+All data can be downloaded freely. We downloaded the relevant data on 16th October 2026 and have included
+these in the repo to allow replication. See below:
 
+\textbf{ETF flow data}: We obtained the net US\$ flow into each US based Bitcoin (spot) ETF from Farside
+Investors from 11th January 2024 to 15th October 2026 \citep{farside2026}. We exclude US public holidays and
+translate the US\$ flow into BTC using the Coin Metrics quoted reference rate for each day. Let $F_t$ denote
+the aggregate net flow (in 1000s of BTC) across all ETFs for the given trading day $t$. We have 690 days of
+data.
 \begin{itemize}[leftmargin=*]
-  \item \textbf{ETF flows.} Daily net flow of every US spot-bitcoin ETF in US dollars from Farside
-    Investors \citep{farside2026}, January 11, 2024 to October 15, 2026. We drop US market holidays and
-    convert dollars to bitcoin with the Coin Metrics daily reference price. $F_t$ is the total net flow of
-    all funds on trade day $t$, in thousand BTC. The sample has \gFullN{} trading days.
-  \item \textbf{Exchange flows (Coin Metrics).} Daily bitcoin flowing into and out of exchange addresses,
-    as labeled by Coin Metrics, plus the daily price and spot trading volume \citep{coinmetrics2026}.
-    Exchange net outflow on calendar day $d$, written $\mathit{NetOut}_d$, is outflow minus inflow in
-    thousand BTC. A positive value means coins left exchanges, which is what an ETF purchase looks like.
-  \item \textbf{Second label set and size buckets (Santiment).} The free tier of Santiment
-    \citep{santiment2026} gives exchange flows under Santiment's own labels and daily transaction volume in
-    US dollars, which we split into three size buckets: below \$100k, \$100k--\$1M, and above \$1M. It
-    covers only October 17, 2025 to September 16, 2026, which leaves \gBSanN{} trading days.
-  \item \textbf{Transaction-level sample (Blockchair).} Full daily dumps of all Bitcoin transactions
-    \citep{blockchair2026} for the 8 largest-inflow, 8 largest-outflow and 8 quietest ETF days and the day
-    after each. The free download is so slow (about 100\,kB/s) that a full-period sample was out of reach.
-  \item \textbf{BITB custody addresses.} Bitwise is the only US spot-bitcoin ETF issuer that published the
-    Bitcoin addresses holding its fund \citep{bitwise2024addresses}. Its website listed each address and
-    its balance next to the fund's reported holdings. We recovered \gcNAddr{} addresses and the reported
-    holdings from \gcNSnap{} archived copies of the page in the Internet Archive's Wayback Machine, and
-    downloaded every transaction of these addresses from the public mempool.space block explorer.
+  \item Coin Metrics provide an estimate of the volume of bitcoin moving on and off exchange (on a daily
+    basis) together with the bitcoin price and volume traded on each day \citep{coinmetrics2026}. The
+    difference between the volume off and on the exchange on any day $d$ (in 1000s of BTC) is denoted
+    $\mathit{NetOut}_d$. When this is positive we infer that bitcoin has moved off the exchange (as would
+    occur if an ETF was bought).
+  \item Santiment (limited free access) gives a similar measure of exchange volume but using a different
+    taxonomy and also provides the total dollar value of transactions on each day (broken down into
+    $<$US\$100k, US\$100k-1m and $>$US\$1m) \citep{santiment2026}. Data is available from 17th October 2025
+    to 16th September 2026 (225 days).
+  \item We downloaded the complete set of bitcoin transactions each day for the 8 days of highest ETF
+    inflow, the 8 days of highest ETF outflow and the 8 days of lowest ETF activity (i.e. around
+    the ETF purchase days), and the subsequent day \citep{blockchair2026}. Given the rate at which the free
+    service provides the data ($\sim$100kB/s) we could not download for a longer period.
+  \item The one US spot-bitcoin ETF (BITB) has disclosed the wallet addresses used to hold the underlying
+    bitcoin \citep{bitwise2024addresses}. These along with the associated balances (next to the reported
+    bitcoin holdings of the ETF) were published on the BITB website. We located 165 addresses (from 93 instances cached by
+    the Wayback Machine) and retrieved all of their transactions from mempool.space.
 \end{itemize}
 
-\subsection{Test 1: do exchange flows track ETF flows?}\label{sec:method-signed}
+\subsection{Do exchange flows co-move with ETF flows?}\label{sec:method-signed}
 
-ETF flows follow the bitcoin price \citep{oefele2025one}, and on-chain activity also rises when the price
-moves, so a raw correlation between the two would mostly reflect the price. We therefore ask whether
-on-chain data explain ETF flows \emph{beyond} what is already known at the end of the trade day. We fit
-the linear regression
+Since ETF flows and other measures of market `activity' will be correlated with the price of bitcoin
+\citep{oefele2025one}, we are interested in the extent to which the ETF flows can be predicted by the
+on-chain measures, conditional on the information available to market participants at the close of the
+trading day. Specifically we run:
 \begin{equation}
-  F_t = a + (\text{controls}_t) + \sum_{k=-1}^{2} b_k \, \mathit{NetOut}_{t+k} + e_t .
-  \label{eq:signed}
+  F_t=a+(\mbox{controls})+\sum_{k=-1}^{2} b_k \mathit{NetOut}_{t+k}+e_t
+  \label{eq:linreg}
 \end{equation}
-In words: the ETF net flow on trade day $t$ is explained by a constant $a$, by the controls, and by
-exchange net outflow on four calendar days, from the day before the trade ($k=-1$) to two days after
-($k=2$); $e_t$ is the part left unexplained. The controls are the previous day's ETF flow, bitcoin's
-daily return on days $t$, $t-1$ and $t-2$, the size of today's price move, and the logarithm of spot
-trading volume. Each slope $b_k$ says how many thousand BTC of ETF flow go with each thousand BTC leaving
-exchanges on day $t+k$. Because ETF purchases settle the day after the trade
-(Section~\ref{sec:background}), we expect the largest slope at $k=1$; a slope at $k=-1$ would mean coins
-move before the trade.
+i.e. we try to explain the ETF flow on a given trading day $t$ from a constant term, the `controls' and the
+exchange flow for 4 consecutive days (starting the day before the trading day and ending 2 days after).
+$e_t$ is the residual. The controls comprise the ETF flow on the previous trading day, the return on bitcoin
+over the current and two previous trading days, the magnitude of the current day's move and the log of the
+spot volume. The coefficient $b_k$ therefore tells us the amount (in 1000s of BTC) of additional ETF flow
+associated with a 1000 BTC movement of coin off the exchange on day $t+k$. Given the timing of the
+settlement of ETF trades (see Section II-A) we anticipate the strongest effect from $t+1$ (and possibly
+$t-1$ if coin moves in anticipation of the trade).
 
-\emph{Measuring the gain.} The fit of a regression is its $R^2$, the share of the day-to-day variation in
-ETF flows that it explains. Our main statistic is $\Delta R^2$, the $R^2$ of
-equation~\eqref{eq:signed} minus the $R^2$ of the same regression without the on-chain terms. It measures
-how much the on-chain data add beyond the controls. Standard errors for the slopes allow for correlation
-between nearby days (Newey--West, 5 lags).
+To quantify the improvement in the explanatory power of the model we look at the R-squared of the
+regression and compute the difference with the R-squared from the same regression excluding the on-chain
+variables. We report the associated t-stats (allowing for correlation in the error term up to 5 days) to
+assess the significance of the coefficients.
+We wish to rule out the possibility that the observed improvement to $R^2$ is simply driven by the fact that
+both time series are correlated with the underlying market. Therefore we take the on-chain series and
+cyclically shift it (i.e. rotate the end of the series to the beginning) by a minimum of 30 trading days so
+that it is no longer coincident with the ETF observation periods. We calculate $R^2$ for each of these
+alternative alignments and carry out the procedure 500x. The placebo p-value is the proportion of the
+placebo experiments which achieved an improvement to $R^2$ equal to or greater than the true experiment.
+In our case this is $p<0.002$.
 
-\emph{Placebo test.} A gain could appear by chance, because both series move with the market. To check, we
-shift the whole on-chain series by at least 30 trading days (wrapping the end around to the start), so it
-no longer lines up with the ETF days but keeps its own patterns, and recompute $\Delta R^2$. We repeat this
-500 times. The placebo $p$-value is the share of shifted runs that do at least as well as the real
-alignment; $p<0.002$ means no shifted run did.
+We next perform an out-of-sample test to see if the relationship learnt from the historical sample
+continues to hold in the future. We firstly fit eqn. (1) to the data available until 1st July 2025 and then
+generate predictions for the subsequent 324 trading days. Secondly we daily update our sample from January
+2025 and predict the following day, using the full available history and the most recent 250 trading days.
+If the $R^2$ of these predictions is positive then the on-chain variables are providing additional
+information beyond the control variables.
 
-\emph{Out-of-sample test.} A regression can fit past data well and still fail to predict. We estimate
-equation~\eqref{eq:signed} on data up to \gOosSplit{} and use it to predict the next \gOosNTest{} trading
-days. We also refit it every day from January 2025 to predict the next day, once on all past data and once
-on the last 250 trading days only. An out-of-sample $R^2$ above zero means the on-chain terms improve the
-forecasts of a model with the controls alone.
+We carry out a number of additional robustness checks on the main analysis including restricting the
+sample to pre- and post- the introduction of in-kind creations on 29th July 2025, considering individual funds,
+increasing the length of the lagged error term, including day-of-week fixed effects, including additional
+lags of the on-chain variables ($t-3$ and $t-2$) and controlling for further measures of market volatility.
+Finally, to assess whether the increase in the strength of the relationship seen in July 2025 was directly
+attributable to the rule change, we consider the magnitude of the step-change relative to the magnitude of
+the step-changes observed at 93 other weeks.
 
-\emph{Robustness.} We repeat the test separately before and after in-kind creations began (July 29,
-2025), for single funds, with more lags in the standard errors, with day-of-week effects, with on-chain
-days $t-3$ and $t-2$ added, and with extra volatility controls. To see whether the July 2025 rule change
-caused any rise in the signal, we compare the jump at that date with jumps at \gRbNBreaks{} other weekly
-dates.
+\textbf{Event Study}
+To explicitly investigate the effect of the magnitude and sign of Exchange flows we identify the highest
+and lowest 10\% of days of creations and redemptions (i.e. 70 days each). For each of these days (denoted
+$t$) we measure the `abnormal' net exchange flow on day $t+k$ as the observed net flow on day $t+k$ less the
+mean net flow over the period $t-33$ to $t-4$. We average over all events and calculate 95\% confidence
+intervals using a bootstrap of the events.
 
-\emph{Event study.} To look at timing directly, we take the 10\% of days with the largest creations and the
-10\% with the largest redemptions (70 days each). For each event day $t$, the \emph{unusual} exchange net
-outflow on day $t+k$ is the outflow on that day minus its average over days $t-33$ to $t-4$. We average
-across events and compute 95\% intervals by resampling the events (bootstrap).
+\subsection{Test 2: Volume of transactions (regardless of direction)}\label{sec:method-size}
 
-\subsection{Test 2: does transaction size work without direction?}\label{sec:method-size}
+Analogous to the work done on the public equity markets where trades were binned by size, here we bin the
+on-chain transactions by volume. As there is no inherent direction to the binning, we test if the magnitude
+of the ETF flow on a given day is explained by the volume in each of the Santiment transaction bins on days
+$t$ and $t+1$. We control for the magnitude of the flow on day $t-1$, the magnitude of the return on days $t$
+and $t-1$, and the spot trading volume on day $t$. We again compute a change in $R^2$ and perform the placebo
+test. From the raw transaction set we also test the proportion and number of high volume transactions on
+days of inflow, outflow and normal using permutations.
 
-The stock-market studies sorted trades by size; the on-chain equivalent is volume by transaction size. Size
-buckets have no direction, since a large transfer can be a purchase or a sale, so we ask whether they track
-the \emph{size} of ETF flows. We regress the absolute ETF flow $|F_t|$ on the logarithm of each
-Santiment bucket's volume on days $t$ and $t+1$, with the absolute previous-day flow, the absolute returns
-on days $t$ and $t-1$, and log spot volume as controls, and use the same $\Delta R^2$ and placebo test. In
-the transaction-level sample we compare large-transaction counts and shares across inflow, outflow and
-quiet days with permutation tests.
+\subsection{Test 3: Inferring BITB Holdings}\label{sec:method-bitb}
 
-\subsection{Test 3: BITB custody tracking}\label{sec:method-bitb}
+We sum all the flows to/from all addresses identified by BITB. Any flow between 2 addresses identified by
+BITB will cancel, leaving us with a daily on-chain holding and daily on-chain net flow of the fund. We
+perform 2 tests to validate the methodology.
+We can match 99.5\% of the address balances published by the issuer exactly (in satoshis).
+However, the issuer utilises a number of `private' addresses prior to $\sim$15th February 2024 to hold
+the Fund's asset, and these are transferred to the public addresses on 14th-15th February. Consequently we
+begin our analysis on 15th February 2024. The final period for which we have public addresses is 18th June
+2026.
 
-\emph{Rebuilding holdings from the chain.} We add up all transfers into and out of the union of every
-address BITB ever listed. A move between two BITB addresses then cancels out, and only coins entering or
-leaving the fund remain. The result is a daily on-chain balance and a daily on-chain net flow. Two checks
-confirm it. First, on the issuer's own lists of per-address balances, \gcWalletExact\% of our
-reconstructed balances match to the satoshi (the smallest bitcoin unit). Second, before mid-February
-2024 the fund used unpublished addresses and moved its coins into the published ones on February 14--15,
-so we start on \gcStart, the first day on which reconstructed and reported holdings agree. The window ends
-on \gcEnd, the last date with a published address list.
+For each day $t$, we compare the volume reported ($F$) with the net on-chain volume over the period $t-1$
+to $t+3$. We perform a separate linear regression for each day and take the sum of the coefficients from
+$t$ to $t+3$ as the `visibility'. If all reported BTC appear on the blockchain within 3 days, then
+visibility = 1.0.
 
-\emph{Daily visibility.} The reported flow $F_t$ (in BTC) is compared with the on-chain net flow on each
-day from $t-1$ to $t+3$, one simple regression per day. The \emph{visibility share} is the sum of the
-slopes from day $t$ to day $t+3$: it equals 1 if every reported bitcoin eventually shows up on-chain within
-three days, and 0 if none does.
-
-\emph{Aligning to the fund's clock.} Calendar days in UTC split the fund's trading day awkwardly, because
-the fund's orders close at 4~pm New York time. We therefore also measure on-chain flow in
-\emph{trading-day windows} that end at 4~pm New York time on each trading day; weekends and holidays fall
-into the next window. With these windows we fit one regression on reported flows of several days at once:
+The Fund's trading day finishes at 16:00 ET. As calendar days (in UTC) do not align with this, we
+alternatively compute the on-chain volume over periods terminating at 16:00 ET on each trading day (i.e.
+including any preceding weekend and public holiday). We can then estimate:
 \begin{equation}
-  \mathit{OnChain}_t = a + \sum_{j=-1}^{3} c_j\, F_{t-j} + e_t ,
+  \mathit{OnChain}(t) = \alpha + \sum_{j=-1}^{3} \beta_j F(t-j) + \varepsilon(t)
   \label{eq:dl}
 \end{equation}
-where $\mathit{OnChain}_t$ is BITB's on-chain net flow in the window ending on trading day $t$ and
-$F_{t-j}$ is the fund's reported flow $j$ trading days earlier. The visibility share is $c_0+c_1+c_2+c_3$.
-The term $c_{-1}$ uses the \emph{next} day's flow, which coins cannot yet reflect, so it should be zero and
-serves as a placebo.
+where $\mathit{OnChain}(t)$ is the Fund's on-chain volume over the relevant period; $F(t-j)$ is the volume
+reported by the Fund ($j$ trading days prior). The visibility is given by the sum of the $\beta_j$ for
+$j \in [0,3]$. Note that $\beta_{-1}$ will pick up the following day's reported flow, which today's on-chain
+volume could not reflect, and so provides a further check that the estimated visibility is genuine.
 
-\emph{Missing labels.} Vendors' address labels are incomplete. To see what this does to measured
-visibility, we randomly drop 25\%, 50\% or 75\% of BITB's addresses (50 random draws each) and repeat the
-analysis. Transfers between a kept and a dropped address then look like coins entering or leaving the
-fund.
+Finally, as the third party providing the address labelling will not have identified all of the Fund's
+addresses, we investigate the sensitivity of our findings by excluding 25\%, 50\% and 75\% of the Fund's
+addresses (from 50 independent samples at each level). Any transaction between an included and an excluded
+address will appear as an inflow/outflow from the Fund.

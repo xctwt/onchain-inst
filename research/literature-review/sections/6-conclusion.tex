@@ -1,10 +1,11 @@
 \section{Conclusion}\label{sec:conclusion}
 
-On-chain measures of institutional activity are widely used but rarely checked. We checked them against the
-daily flows that US spot-bitcoin ETFs disclose. Bitcoin leaving exchanges tracks these flows beyond what
-prices explain, with the signal on the day after the trade and a gain that holds out of sample, while
-transaction-size buckets without direction track nothing. For BITB, whose custody addresses are public,
-the blockchain shows practically all of the reported flow, mostly on the next trading day. ETF flows are
-therefore visible on-chain, and the limiting factor is knowing which addresses belong to whom. Every
-number in this paper can be regenerated from the public repository, which we hope makes it a useful
-benchmark for testing address labels in future work.
+A variety of metrics exist to quantify the level of institutional participation in a cryptocurrency. We
+compare these to the known flow of Bitcoin through the US spot-btc ETFs. We find that the volume of BTC
+exiting exchange continues to correlate with the ETF flow (in excess of that implied by price movements)
+with a lag of one day, and that this persists out-of-sample. No such correlation is
+apparent for the volume broken down by trade size. As discussed above (with respect to BITB), it appears
+that $\sim$100\% of the published ETF flow information occurs on-chain, mostly on indicative date+1, and can therefore be
+tracked (save for the issue of correctly identifying the relevant wallet addresses). All values in the paper
+can be recreated from the data available on GitHub and using the known BITB addresses is one way to assess
+the quality of any third-party address service.

@@ -1,17 +1,14 @@
 \begin{abstract}
-Researchers and data vendors often call large blockchain transfers ``institutional'' without checking
-whether the label is right. We test whether one public, daily record of institutional demand, the net
-flows of US spot-bitcoin exchange-traded funds (ETFs), can be seen in public Bitcoin data. Over
-\gFullN{} trading days from January 2024 to October 2026, bitcoin leaving exchanges on the ETF trade day
-and the day after explains a small but real extra share of daily ETF flows beyond what prices, trading
-volume and the previous day's flow already explain ($\Delta R^2 = \gFullDR$, better than all 500
-time-shifted placebo runs), and it improves out-of-sample forecasts. Transaction volume split only by size,
-with no buy or sell direction, explains nothing. For one fund, Bitwise's BITB, which published its custody
-addresses, the blockchain shows \gcCumPct\% of the fund's cumulative reported flow, almost all of it on
-the next trading day. ETF flows are therefore visible on-chain; the hard part of on-chain measurement is
-knowing which addresses belong to whom. Our direct custody evidence covers a single fund.
+Research and commercial providers commonly refer to high-volume activity on the blockchain as
+`institutional'. Here we ask if the most readily available record of such activity - the flow of US
+exchange-traded funds (ETF) into and out of the spot bitcoin market - is detectable in the public domain.
+For 690 trading days (January 2024 to October 2026) we find that the quantity of bitcoin moved off-exchange
+on the ETF day (and following day) accounts for an additional 2.0\% ($\Delta R^2$) of the variation in that
+day's ETF flow, after controlling for the price and volume of bitcoin and the flow on the prior day. This is
+significant compared to 500 placebo variants where the on-chain series is time-shifted. It also has
+predictive power outside the sample period. Dividing transaction volume by bucketing size alone (i.e.
+ignoring sense) provides no signal. Where an ETF (BITB) discloses its custodial addresses we are able to
+recover 99.4\% of the cumulative flow reported for that ETF, principally on the subsequent trading day. So,
+ETF flows are apparent from the blockchain, subject to identification of the relevant addresses. This
+conclusion is limited to the ETF(s) considered.
 \end{abstract}
-
-\begin{IEEEkeywords}
-Bitcoin, exchange-traded funds, on-chain analytics, institutional investors, address labels, validation
-\end{IEEEkeywords}

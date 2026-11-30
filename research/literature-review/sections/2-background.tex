@@ -1,120 +1,117 @@
-\section{Background and Related Work}\label{sec:related}
+\section{Spot-BTC ETFs and literature}\label{sec:related}
 
-\subsection{How a spot-bitcoin ETF moves coins}\label{sec:background}
+\subsection{Mechanics of a spot-BTC ETF}\label{sec:background}
 
-An exchange-traded fund (ETF) is a fund whose shares trade on a stock exchange like an ordinary stock. A
-spot-bitcoin ETF holds actual bitcoin, so the value of each share follows the bitcoin price. US
-spot-bitcoin ETFs have traded since January 11, 2024, and eleven were active in September 2026
-\citep{sec2026tenq}. The largest is BlackRock's IBIT; others include Fidelity's FBTC, Grayscale's GBTC,
-ARK 21Shares' ARKB and Bitwise's BITB.
+An ETF is a fund with a listed security representing its units. For a spot-BTC ETF the units will trade to
+reflect the underlying BTC price. Spot ETFs trading in the US commenced on 11th January 2024 and in
+September 2026 there were 11 ETFs (with IBIT (BlackRock) the largest; others include FBTC (Fidelity), GBTC
+(Grayscale), ARKB (ARK 21Shares) and BITB (Bitwise)) \citep{sec2026tenq}.
 
-Investors buy and sell ETF shares from each other on the stock exchange, which does not change how much
-bitcoin the fund holds. The number of shares changes only through \emph{creations} and
-\emph{redemptions}, which only a few large trading firms called \emph{authorized participants} can
-request. When investor demand pushes the share price up, an authorized participant asks the fund for new
-shares (a creation) and the fund must acquire bitcoin to back them; a redemption works the other way.
-Each fund reports its creations and redemptions every trading day. We call creations minus redemptions the
-fund's \emph{net flow}: a positive net flow means new money came in and the fund had to buy bitcoin.
-Farside Investors compiles these reports into a daily table per fund \citep{farside2026}.
+Units are traded amongst the public on the relevant exchange. The quantity of underlying BTC held by the
+ETF will only vary as a result of ``creations'' and ``redemptions'' initiated by a small number of
+``Authorized Participants''. So if the market drives the price of the unit above its ``net asset value'',
+an Authorized Participant will create new units from the ETF and the ETF will need to source the
+appropriate quantity of BTC. Conversely for redemptions. The quantity created and redeemed by each ETF is
+published each day. The difference between these (Creations - Redemptions) is the ``flow'' into the ETF and
+requires the ETF to purchase BTC. These figures are available from Farside Investors on a daily basis for
+each ETF \citep{farside2026}.
 
-The fund does not keep its coins itself; a \emph{custodian} holds them in blockchain addresses that it
-controls. Coinbase Custody holds between 81.4\% and 85.7\% of all bitcoin held by US spot-bitcoin ETFs;
-Fidelity's FBTC uses Fidelity's own custodian \citep{sec2026tenq}. Until July 28, 2025, authorized
-participants paid in cash, and the fund bought bitcoin, typically through Coinbase, and moved it into
-custody about one day later. From July 29, 2025, the US Securities and Exchange Commission also allowed
-\emph{in-kind} creations, in which the authorized participant delivers bitcoin directly
-\citep{sec2025inkind}. Each trading day's orders are priced at the fund's 4~pm New York closing value, so
-the coins for day $t$'s creations typically move on day $t+1$.
+The ETF will hold the purchased BTC at an address (or set of addresses) controlled by its custodian. The
+majority of the BTC held by the US spot-BTC ETFs are held by Coinbase Custody (81.4\% - 85.7\%). FBTC uses
+its own (Fidelity) custodian \citep{sec2026tenq}. Prior to 28th July 2025 the Authorized Participant would
+pay cash to the ETF who would then purchase the required BTC (primarily via Coinbase) and transfer to the
+custody address(es) the following day. Following 28th July 2025 the SEC permitted ``in kind'' creations
+i.e. the Authorized Participant could supply the requisite BTC direct to the custodian
+\citep{sec2025inkind}. In either case, the trades for a given day ($t$) are valued at the close of the ETF
+(approx 16:00 NY time) so the associated BTC will move to the custody address on day $t+1$.
 
-This is why ETF flows might be visible on-chain. When a fund buys bitcoin on an exchange and moves it to
-custody, coins leave addresses that belong to the exchange. Data vendors label exchange addresses,
-typically by grouping addresses that are spent together and naming the groups from known deposits. Summing transfers
-out of all labeled exchange addresses, minus transfers into them, gives a daily \emph{exchange net
-outflow}. Two things can hide ETF flows from this measure: a purchase can be settled inside the exchange's
-own books without any blockchain transaction, and the exchange labels can miss addresses.
+When the ETF purchases BTC from an exchange and transfers to its custody address(es), the BTC will exit
+addresses associated with that exchange. These will generally be identified and attributed to the exchange
+by the data providers (e.g. by identifying spend patterns on the chain and associating with known inflows).
+We calculate a `net daily outflow from exchange' as the sum of all outgoing transfers from the set of
+identified addresses on each exchange, less incoming. There will be some flow `invisible' to this e.g.
+transacted internally within the exchange, and incomplete coverage of the relevant exchange addresses.
 
-The timing need not be clean either. Studies of equity ETFs show that creations do not react to demand
-instantly: authorized-participant trading passes shocks into the underlying assets
-\citep{bendavid2018etfs}, ETF prices drift from the value of their holdings within bands of about 100--200
-basis points \citep{petajisto2017inefficiencies}, authorized participants that are also dealers balance
-creations against their own inventory \citep{pan2017etf}, and market makers often sell ETF shares before
-creating them, delaying the creation \citep{evans2026operational}. Earlier bitcoin funds had worse
-frictions: a bitcoin trust with no creation mechanism traded at an average premium of 44\% over its
-holdings \citep{almudhaf2018pricing}, and a futures-based ETF changed the futures market rather than the
-spot market \citep{chen2025market}. The spot ETFs gathered more than \$75B of new assets in their first
-year \citep{hornback2025spot}.
+Importantly, there is no requirement that the supply of ETF units respond contemporaneously to market
+demand. In particular for equity ETFs, APs pass demand (or supply) shocks through to the constituent stocks
+\citep{bendavid2018etfs}, allowing the price of the ETF to deviate from the value of its basket by
+$\sim$100-200bps typically \citep{petajisto2017inefficiencies}. If APs are acting in their book, they may
+offset some of this demand \citep{pan2017etf}, and more broadly market makers will frequently supply the ETF ahead of
+creating it \citep{evans2026operational}. With initial btc products there were greater impediments - e.g.
+a pure spot holding `trust' commanded a c.44\% premium to NAV \citep{almudhaf2018pricing} and the only
+available ETFs were futures ETFs (impacting the futures curve) \citep{chen2025market}. Once spot
+products were available, $>$\$75bn flowed into these over the following 12m \citep{hornback2025spot}.
 
-\subsection{How on-chain studies identify institutions}
+\subsection{Identifying `institutions' from the chain}
 
-Current work identifies institutions on-chain in three ways, and all three rest on the same untested
-assumption.
+Institutional activity is inferred (i) by the notional of a transfer, (ii) from the characteristics of an
+address' activity and (iii) by clustering of addresses.
 
-\emph{Size thresholds} call a transfer institutional if it is above a cutoff such as \$1M
-\citep{oecd2022institutionalisation}, and vendors publish daily counts of transactions above \$100k or
-\$1M \citep{santiment2026}. Size is a weak signal on a blockchain, because one economic payment can
-appear as many transfers: nearly 60\% of Ethereum stablecoin transfer events happen inside complex
-multi-step transactions \citep{bis1359}, and almost all of the largest early Bitcoin transfers descended
-from a single transaction moved through long chains of addresses \citep{ron2013quantitative}.
+Any threshold on transfer size will flag some activity as `institutional' (e.g. $>$\$1m)
+\citep{oecd2022institutionalisation} and third parties provide the number of $>$\$100k and $>$\$1m
+transfers per day \citep{santiment2026}. However given the fragmentation of economic transfers on a chain
+this is an imperfect indicator. $\sim$60\% of USDC/USDT transfers on Ethereum occur as part of a broader
+transaction \citep{bis1359}. Similarly on Bitcoin many of the initial high value movements can be traced
+back to one transaction and propagated across many addresses \citep{ron2013quantitative}.
 
-\emph{Behavior} labels traders as sophisticated or informed from how actively they provide liquidity or
-how much they pay in fees \citep{aquilina2024decentralised,capponi2026price}. This measures skill or
-speed, not whether the trader is an institution.
+Alternatively, we can infer that an address is trading `professionally' / `informedly' based on the degree
+to which it fills orders and/or incurs costs \citep{aquilina2024decentralised,capponi2026price}. Again this
+captures the intensity / acumen of the trader but gives no insight into the entity.
 
-\emph{Address clustering} groups addresses that are spent together and attaches a name to each group
-from known deposits \citep{reid2013anonymity,meiklejohn2013fistful}. It links a large share of addresses
-in practice \citep{harrigan2016unreasonable} and underlies research on exchange flows and large holders
-\citep{makarov2021blockchain,griffin2020untethered} and the commercial labels of firms such as Arkham.
-However, its accuracy depends on how wallets behave, and the change-address rules it relies on have rarely
-been validated against ground truth \citep{moser2022resurrecting}. A related line studies ``whales'': a
-Federal Reserve working paper defines them as wallets that make a transfer above \$50M and measures how
-other traders react to public whale alerts, without verifying who the whales are \citep{philfed2026whale}.
-Aggregate network activity predicts crypto returns \citep{liu2021risks}, and large holders and retail
-investors trade against each other \citep{auer2026crypto}, which makes telling them apart valuable.
+Finally, we can cluster addresses based on common spending patterns and impute a label based on e.g.
+received coins \citep{reid2013anonymity,meiklejohn2013fistful}. This allows us to track a material
+proportion of addresses \citep{harrigan2016unreasonable} (and hence is the basis of many papers on volume
+through exchanges and concentration \citep{makarov2021blockchain,griffin2020untethered}) and is used
+commercially e.g. Arkham \citep{arkham2024etf}. The degree to which we can cluster is determined
+by the practices of the relevant wallet(s) and the assumptions applied \citep{moser2022resurrecting}. In a
+similar vein the US Federal Reserve have identified `whales' (addresses making $>$\$50m movements) and
+studied the impact of publishing these on the rest of the market, but do not know the identity of the
+whales \citep{philfed2026whale}. There is also evidence that overall volume in the network (and presumably
+relative volumes from different cohorts) will help explain future performance of the asset(s)
+\citep{liu2021risks,auer2026crypto}, so we want to know the cohort of the volume we observe.
 
-\emph{Our position:} each approach assumes that a rule chosen by the researcher (a cutoff, a heuristic or
-a vendor's label) identifies institutions. Where these rules are evaluated at all, they are evaluated
-against clustering ground truth, never against a record of what institutions actually did. That is the
-check this paper performs.
+In each case we are making an assertion that some predefined function (threshold, logic, 3rd party) will
+allow us to detect institutional flow. To the extent that there is any testing of these functions, they
+are typically compared to the output of address clustering. We seek to compare to the known actions of
+institutions.
 
-\subsection{The stock-market template: check the proxy against disclosures}
+The equity market has experienced this before.
+Using the volume of each trade to identify the type of trader allowed the authors to establish that small
+volume trades are informative of future returns \citep{hvidkjaer2008small}, and correspond to the
+population of individual retail brokerage accounts \citep{barber2009retail}. However, once their data
+included identified traders, volume thresholds were insufficient \citep{lee2000inferring}. So Campbell et al.
+\citep{campbell2009caught} break the trades down into a large number of bands (separately for buys and
+sells), and allow a regression on quarterly institutional holdings to determine the weight applied to that
+band. A fixed threshold performed worse than simply taking the mean, whereas the fitted weights generated an
+implied series of institutional trades.
 
-Stock-market research went through the same cycle and offers a template. Researchers first used trade
-size as a proxy for identity and found that small-trade flows predict returns
-\citep{hvidkjaer2008small}; small-trade flows also track real retail brokerage accounts
-\citep{barber2009retail}. Size cutoffs worked only partly when tested on data with known traders
-\citep{lee2000inferring}. \citet{campbell2009caught} then stopped assuming which trade sizes are
-institutional. They split trades into many size buckets, separated buying from selling, and let a
-regression on quarterly institutional holdings choose how much each bucket counts. A fixed cutoff rule fit
-worse than predicting the average; the fitted weights gave a daily estimate of institutional trading.
+Just as challenging was determining the sign of the trade. Common heuristics identified the correct sign
+for between 76-81\% of trades on the Nasdaq \citep{lee1991inferring,ellis2000accuracy}. An alternative (and
+more sophisticated) measure of trade volume performed less well \citep{easley2012flow,chakrabarty2015evaluating}.
+Similarly a popular measure to identify the population of individual (retail) trades identified $\sim$35\%
+of these and mis-classified the sign of $\sim$28\% of those \citep{boehmer2021tracking,barber2024subpenny}.
 
-The direction of a trade proved as hard to get right as the trader's identity. Standard rules that infer
-whether a trade was a buy or a sell classify only 76--81\% of Nasdaq trades correctly
-\citep{lee1991inferring,ellis2000accuracy}. A newer volume-based method \citep{easley2012flow} does worse
-than these rules when checked against true trade direction \citep{chakrabarty2015evaluating}. A popular
-method for spotting retail trades \citep{boehmer2021tracking} found only about 35\% of known retail trades
-and got the direction of about 28\% of them wrong \citep{barber2024subpenny}.
+There are therefore three take-aways: verify any identified population vs the known; estimate the
+appropriate weightings from the data; and consider the trade sign in isolation. Determining sign from the
+blockchain will be difficult since a movement between 2 wallet addresses does not reveal a `buyer' and
+`seller'. We will therefore infer sign from the location of the wallets (i.e. outflow from an exchange =
+buying, inflow to an exchange = selling).
 
-\emph{Our position:} three lessons carry over to blockchains: check proxies against disclosed records,
-let the data choose the weights, and treat direction as a separate problem. Direction is harder on-chain,
-because a transfer between two addresses has no buyer or seller flag. In practice it comes from exchange
-labels: coins leaving exchanges suggest buying, coins arriving suggest selling.
-
-\subsection{Crypto studies with disclosed institutional data}
-
-Several crypto studies use disclosed institutional records, but none connects them to on-chain data.
-Daily ETF flow studies show that flows follow daily price changes and concentrate in one fund
-\citep{oefele2025one}, relate cumulative flows to the price level \citep{mazur2025etf}, and estimate how
-much flows move the price \citep{lim2026price}. Quarterly 13F filings describe which institutions held
-crypto-linked securities \citep{huang2022marching} and, since 2024, the ETFs themselves; hedge funds were
-the largest filer group in early 2024 \citep{nydig2024etf}, often as one side of a futures trade whose
-profits can exceed 40\% a year \citep{schmeling2026crypto}. Signed trading volume on exchanges explains
-much of crypto price moves \citep{makarov2020trading,anastasopoulos2026order}, but it is off-chain
-data. The only study we found that joins a regulatory disclosure to on-chain transfers uses an Austrian
-register of crypto service providers, which identifies intermediaries rather than institutional investors
+There are a number of crypto papers which utilise disclosed data relating to institutional activity,
+however none reconcile this with the blockchain. Work using daily ETF flows finds that flows are correlated
+with the return for the day, are concentrated in a single ETF \citep{oefele2025one}, relate the
+prevailing price to cumulative flows \citep{mazur2025etf}, and can impute the impact of the flows on the
+price \citep{lim2026price}. 13F filings provide detail on the exposure of various institutions (and from
+2024 the ETFs) to crypto \citep{huang2022marching}. In the first few months of 2024 Hedge Funds were the
+dominant filers \citep{nydig2024etf}, typically taking one leg of a futures position which could generate
+$>$40\% returns \citep{schmeling2026crypto}. There is a strong relationship between signed volume
+traded (on the exchange) and crypto prices \citep{makarov2020trading,anastasopoulos2026order}, but this is
+again external to the blockchain. We are only aware of one paper that attempts to link a disclosed source
+to blockchain transfers, using the Austrian register of crypto service providers to identify intermediaries
 \citep{saggese2026registry}.
 
-Table~\ref{tab:closest} summarizes the gap: the studies with disclosed records have no on-chain side, and
-the on-chain studies have no disclosed record.
+Consequently (see table 1) there is a clear divide between published work which uses disclosed records,
+and that which works directly on the blockchain.
 
 \begin{table}[!t]\centering\footnotesize
 \caption{Closest work. Does each study use a disclosed institutional record, on-chain data, a proxy fitted

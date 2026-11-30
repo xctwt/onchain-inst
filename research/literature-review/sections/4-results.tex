@@ -1,108 +1,99 @@
-\section{Results}\label{sec:results}
+\section{Outcomes}\label{sec:results}
 
-\subsection{SQ1: Exchange outflows track ETF flows, one day late}\label{sec:res-signed}
+\subsection{Net movements from Exchanges are correlated with ETF volume (with a 1 day lag)}\label{sec:res-signed}
 
-Table~\ref{tab:g5-signed} reports equation~\eqref{eq:signed}. Over the full sample of \gFullN{} trading
-days, the controls alone explain $R^2 = \gFullRBase$ of the variation in daily ETF flows, mostly through
-bitcoin's return: ETF investors buy after the price rises \citep{oefele2025one}. Adding exchange net
-outflows raises $R^2$ to \gFullRFull, a gain of $\Delta R^2 = \gFullDR$. That is \gFullResid\% of the
-variation the controls leave unexplained. The gain is small but not chance: none of the 500 placebo runs
-with shifted on-chain data does as well (their 95th percentile is \gFullPNF; \gFullP).
+Equation (1) is estimated using the full 690 trading days and the results presented in Table 2. The control
+variables account for 51.1\% ($R^2$) of the variation in ETF volume, principally due to the movement in the
+price of BTC (i.e. investors buying once the price has increased) \citep{oefele2025one}. When we add the net
+movement of BTC from the Exchanges, $R^2$ increases by 0.020. This accounts for 4.0\% of the remaining
+variation in ETF volume. None of the 500 randomisations of the on-chain volume achieves a $\Delta R^2$ this
+high (95th percentile = 0.007), with a p-value $<$0.002.
 
-The timing matches how ETF purchases settle (Fig.~\ref{fig:lags}a). The slope peaks on the day after the
-trade ($b_1 = \gFullBOne$, $t = \gFullTOne$), is smaller on the trade day itself ($b_0 = \gFullBZero$,
-$t = \gFullTZero$) and disappears by the second day after ($t = \gFullTTwo$). Read literally, each
-1{,}000~BTC leaving exchanges on day $t+1$ goes with roughly 80~BTC of ETF net flow on day $t$, so most
-exchange outflow has nothing to do with ETFs. The slope on the day \emph{before} the trade is small and
-negative ($t = \gFullTLag$); Section~\ref{sec:res-pretrade} returns to it.
+The correlation is consistent with the settlement profile of ETF trades (Figure 1a). The largest
+coefficient occurs on the day following the trade ($b_1$ = 0.079, t = 3.75), with a lower but still
+significant coefficient on the day of the trade ($b_0$ = 0.049, t = 2.28) and no significant effect on
+the second day after the trade (t = 0.38).
+Each 1,000 BTC that leaves the exchanges on day ($t+1$) corresponds to 80 BTC of net ETF flow on day ($t$) i.e.
+the vast majority of the exchange outflow is unrelated to ETFs. We see a small negative coefficient on the
+day prior to the flow (t = -1.77) and revisit this in Section IV.D.
 
 \begin{figure}[!t]\centering
 \IfFileExists{generated/fig_lag_profile.pdf}{\includegraphics[width=\columnwidth]{generated/fig_lag_profile.pdf}}{}
 \caption{Both tests see ETF flows one day after the trade. (a) Slopes $b_k$ of
-equation~\eqref{eq:signed}: ETF net flow per unit of exchange net outflow on each calendar day around
+equation~\eqref{eq:linreg}: ETF net flow per unit of exchange net outflow on each calendar day around
 trade day $t$, all US spot-bitcoin ETFs. (b) BITB: on-chain net flow into its custody addresses per BTC of
 reported flow, one regression per day. Bars are 95\% confidence intervals.}
 \label{fig:lags}
 \end{figure}
 
-\emph{A second label vendor gives the same answer.} On the \gBSanN{} days where Santiment data exist,
-Coin Metrics labels give $\Delta R^2 = \gBCmDR$ (\gBCmP) and Santiment labels give $\Delta R^2 =
-\gBSanDR$ (\gBSanP), both with the peak on day $t+1$ (Table~\ref{tab:g5-signed}, last two columns). The
-signal does not depend on one vendor's address list.
+Santiment produces a similar result. Over the 225 days that there are matching Santiment observations,
+the increase in $R^2$ is 0.051 ($p<0.002$) using CoinMetrics' classification and 0.042 ($p<0.002$) using
+Santiment's classification. The maximum is again at $t+1$ (see Table II, 2nd to last columns).
 
-\emph{The signal strengthens over time.} Before in-kind creations were allowed, $\Delta R^2 = \gPreDR$
-(\gPreP, \gPreN{} days); afterwards it is \gPostDR{} (\gPostP, \gPostN{} days), or \gPostResid\% of the
-unexplained variation. By calendar year, $\Delta R^2$ rises from \gYaDR{} in 2024 to \gYbDR{} in 2025 and
-\gYcDR{} in 2026. In-kind creations, in which authorized participants deliver coins straight from exchange
-wallets, would produce exactly this rise, but so would slowly improving exchange labels.
-Section~\ref{sec:res-robust} cannot separate the two.
+The association accumulates with the passage of time. Pre in-kind creation it is 0.012 ($p=0.026$, n=385)
+compared to 0.047 ($p<0.002$, n=305) i.e. 8.9\% of the residual variance. Allowing for the creation of
+baskets taking coin directly from exchanges, we would expect to see the association increase through time
+but so too would improved labelling of the exchanges. The tests described in Section IV.C are unable to
+distinguish between these explanations.
 
-\emph{The signal predicts.} Fitted on data before \gOosSplit{} and used to predict the next \gOosNTest{}
-trading days, the model with exchange outflows beats the controls-only model (out-of-sample $R^2 =
-\gOosR$). Refitting every day from January 2025, the out-of-sample $R^2$ is \gRoExpR{} using all past data
-and \gRoRollR{} using the last 250 days, and the gain is positive in \gRoPosHalves{} of \gRoNHalves{}
-half-years.
+We observe predictive power with this metric. If we fit the model on all pre-1st July 2025 data and forecast
+the following 324 trading days, the model including exchange flow has a higher (out-of-sample) $R^2$ than
+the control-only model (0.026). If we re-fit the model daily from 1st January 2025 and forecast out-of-sample
+using (i) all prior data and (ii) the preceding 250 days, the out-of-sample $R^2$ is 0.041 and 0.055
+respectively and the incremental $R^2$ is positive in 4 of the 4 6-month periods.
 
 \IfFileExists{generated/tab_g5_signed.tex}{\input{generated/tab_g5_signed.tex}}{}
 
-\subsection{SQ2: Size without direction finds nothing}\label{sec:res-size}
+\subsection{Attempt to capture `magnitude' of flow gives no useful insights}\label{sec:res-size}
 
-Adding the three Santiment size buckets raises $R^2$ by only \gSizeDR, less than the 95th percentile of
-the placebo runs (\gSizePNF; \gSizeP), and no bucket's coefficient is significant
-(Table~\ref{tab:g5-size}). Large Bitcoin transfers are dominated by exchanges and custodians moving their
-own coins, change returned to the sender and wallet consolidation, so a size bucket mostly counts this
-housekeeping. This is the on-chain version of the stock-market lesson in Section~\ref{sec:related}: the
-direction of a flow carries the information, and on-chain direction comes from knowing who owns the
-addresses.
+The 3 Santiment `size' categories add 0.018 to the $R^2$ - below the 95\% quantile of the
+placebo distribution (0.046) and with no individual coefficient significant (Table III). The majority of
+high-value movement of BTC is between exchange/custody addresses and includes e.g. giving and receiving change and
+aggregating balances within a given wallet. Similar to the equity results in Section II, it is the sign of
+the movement that provides the insight and we require an understanding of the ownership of the addresses
+to infer this from the blockchain.
 
-The transaction-level sample (Table~\ref{tab:g5-layer-c}) points the same way but is only descriptive,
-because 24 event days allow no controls and extreme ETF days are also volatile days. Transactions of
-\$10M or more are more frequent on extreme-flow days than on quiet days, and carry a larger share of
-dollar volume on inflow days than on outflow days. Of 20 comparisons, three survive a correction for
-testing many hypotheses (Bonferroni, $p<0.05/20$), all on day $t+1$.
+A transaction level analysis of the sample (Table IV) is consistent but purely exploratory given the
+limited number (24) of `event' days and the concomitant high level of volatility on some extreme days of
+ETF activity. However, there is a higher incidence of $>$\$10M txns on extreme compared to baseline days,
+and a greater proportion of the \$ value of inflow (compared to outflow). Of the 20 tests performed, 3 pass
+a 0.05 level Bonferroni adjustment. All occur on $t+1$.
 
 \IfFileExists{generated/tab_g5_size.tex}{\input{generated/tab_g5_size.tex}}{}
 \IfFileExists{generated/tab_g5_layer_c.tex}{\input{generated/tab_g5_layer_c.tex}}{}
 
 \subsection{Robustness}\label{sec:res-robust}
 
-Table~\ref{tab:g5-robust} collects the checks.
+At 29th July 2025 (the introduction of in-kind creation) we see an apparent upward discontinuity of 0.132
+(Table V). But a discontinuity this large (or larger) occurs at 41\% of the 93 remaining 1 week intervals.
+If we allow for a discontinuity and a continuous slope, neither is identified (discontinuity t-stats of
+-0.76 and 1.22; slope of 1.37 and -0.65). The effect builds up, but we don't have the granularity to link it
+to the introduction of the rule.
 
-\emph{The in-kind rule change.} In the 180 days before July 29, 2025 the signal is weak; in the 180 days
-after it is clear. However, the jump in the slopes at that date (\gRbJump) is matched or exceeded at
-\gRbJumpShare\% of \gRbNBreaks{} other weekly dates, and a regression that allows both a jump at the rule
-change and a steady trend finds neither significant (jump $t = \gRbPostTZero$ and $\gRbPostTOne$; trend
-$t = \gRbTrendTZero$ and $\gRbTrendTOne$). The signal grows over time, but aggregate data cannot tie the growth
-to the rule change.
+Looking at individual funds, we see the expected jump in IBIT (BlackRock) on day $t+1$ (t=3.17; increase in
+$R^2$ of 0.008). For ARKB (ARK 21Shares) the increase in $R^2$ (0.017) is driven mainly by a negative
+slope on day $t-1$ (t=-2.91). Neither FBTC (Fidelity, i.e. not custodied by Coinbase) nor GBTC
+(predominantly subject to redemptions) exhibit a significant slope. So it is consistent that volume flowing
+out of the Exchanges is related to Coinbase volume, although we only have 4 funds here.
 
-\emph{Single funds.} BlackRock's IBIT, the largest fund, carries the settlement-day signal: its day $t+1$
-slope is significant on its own ($t = \gFundIbitTOne$, $\Delta R^2 = \gFundIbitDR$). ARK 21Shares' ARKB
-has a larger $\Delta R^2$ (\gFundArkbDR), but it comes from a negative slope on the day \emph{before} the
-trade ($t = \gFundArkbTLag$), not from settlement. Fidelity's FBTC, whose coins are not held at Coinbase,
-and Grayscale's GBTC, which mostly saw redemptions, show no significant signal. This fits exchange
-outflows capturing purchases routed through Coinbase, but four funds are too few to prove it.
-
-\emph{Settings.} The day $t$ and $t+1$ slopes barely move with 10 or 20 lags in the standard errors, with
-day-of-week effects, or with on-chain days $t-3$ and $t-2$ added.
+With regard to the number of lags used (10 and 20), inclusion of day-of-week fixed effects, and inclusion of
+days $t-2$ and $t-3$ on the blockchain, there is little effect on the estimated slope on days $t$ and $t+1$.
 
 \IfFileExists{generated/tab_g5_robust.tex}{\input{generated/tab_g5_robust.tex}}{}
 
-\subsection{Coins move onto exchanges before large creations}\label{sec:res-pretrade}
+\subsection{Large creations preceded by movement of coin to Exchange}\label{sec:res-pretrade}
 
-When on-chain days $t-3$ and $t-2$ are added, the slope on day $t-2$ is clearly negative, and it stays so
-with extra volatility and return controls ($t = \gPtTTwoLag$). A
-negative slope means that \emph{inflows} to exchanges, not outflows, come before large ETF creations.
+Including days $t-2$ and $t-3$ on the blockchain, we observe a significant negative slope on day $t-2$
+(t=-3.51, robust to other controls). Hence, we observe increased volume to (rather than from) the Exchanges
+leading up to large creations.
 
-The event study shows this directly (Fig.~\ref{fig:event}, Table~\ref{tab:g5-pretrade}). Around the
-\gPtCrN{} largest creation days, unusual exchange net outflow is $\gPtCrTwoLag$ thousand~BTC two days
-before the trade (95\% interval $\gPtCrTwoLagLo$ to $\gPtCrTwoLagHi$), meaning about 1{,}200 more
-bitcoin than usual moved \emph{onto} exchanges, and $\gPtCrOne$ thousand~BTC on the day after
-($\gPtCrOneLo$ to $\gPtCrOneHi$), when coins leave again. Around the \gPtRdN{} largest redemption days
-the pattern is reversed: $\gPtRdTwoLag$ two days before ($\gPtRdTwoLagLo$ to $\gPtRdTwoLagHi$), then
-$\gPtRdZero$ on the trade day ($\gPtRdZeroLo$ to $\gPtRdZeroHi$) and $\gPtRdOne$ the day after
-($\gPtRdOneLo$ to $\gPtRdOneHi$).
-This fits authorized participants or market makers moving inventory onto exchanges ahead of large orders
-and away afterwards. Our data cannot show who moves the coins, so this remains an interpretation.
+As illustrated in Figure 2 and summarised in Table VI, there is a significant (95\% CI [-2.33k, -0.16k])
+inflow of $\sim$1.23k bitcoin to the Exchanges 2 days prior to the 70 largest creation events. In
+the following day we observe an outflow of $\sim$1.49k bitcoin (95\% CI [0.27k, 2.87k]). Conversely, 2 days
+prior to the 70 largest redemption events we observe an outflow of $\sim$1.06k bitcoin (95\% CI
+[-0.17k, 2.58k]) and on the redemption and following day an inflow of $\sim$2.21k (95\% CI [-3.56k, -0.59k])
+and $\sim$1.61k (95\% CI [-3.00k, -0.05k]) respectively. Some party(ies) appear(s) to be shipping coin to and
+from the Exchanges in anticipation of (and subsequent to) these trades. We cannot identify the party(ies).
 
 \begin{figure}[!t]\centering
 \IfFileExists{generated/fig_event_study.pdf}{\includegraphics[width=\columnwidth]{generated/fig_event_study.pdf}}{}
@@ -115,14 +106,17 @@ moving onto exchanges. Bars are 95\% bootstrap intervals.}
 
 \IfFileExists{generated/tab_g5_pretrade.tex}{\input{generated/tab_g5_pretrade.tex}}{}
 
-\subsection{SQ3: For BITB, almost all of the flow is on-chain}\label{sec:res-bitb}
+\subsection{SQ3 - BITB largely reflects on-chain volume}\label{sec:res-bitb}
 
-\emph{Holdings.} Across \gcNLevels{} dates with reported holdings, the fund's reported holdings and our
-on-chain balance at the end of the \emph{next} UTC day differ by a median of \gcGapNext{}~BTC, and
-\gcWithinOne\% of dates agree within 1~BTC (Fig.~\ref{fig:bitb}). At the end of the same day the median
-gap is \gcGapEod{}~BTC: on \gcSettleNext\% of dates the reported holdings already include that day's
-creations while the coins arrive the next day. The largest gap (\gcMaxGap{}~BTC) is on Friday, January 17,
-2025, before a long holiday weekend; those coins arrive, to the satoshi, on Tuesday.
+We compare the fund holdings as published, to the volume we calculate from the blockchain at the close of
+the following UTC day. Over the 64 instances where the fund publishes its holdings, the difference is 0.0
+bitcoin (median) and on 64\% of days is $<$ 1 bitcoin (Figure 3). However, if we compare to the close of the
+same day, the median difference is 138.7 bitcoin. On 39\% of days the published holdings therefore reflect
+the creations for that day, with the associated volume appearing on the blockchain the next day. The
+largest difference of 1,976 bitcoin occurs on Friday 17th January 2025, prior to an extended bank holiday
+period (the volume appears to the last satoshi on Tuesday).
+Net reported flow through BITB relative to its balance on the blockchain is 14,757 and 14,674 respectively
+i.e. 99\% of reported flow is reflected on the blockchain.
 
 \begin{figure}[!t]\centering
 \IfFileExists{generated/fig_bitb_holdings.pdf}{\includegraphics[width=\columnwidth]{generated/fig_bitb_holdings.pdf}}{}
@@ -133,35 +127,29 @@ January 17, 2025.}
 \label{fig:bitb}
 \end{figure}
 
-\emph{Total flow.} Over the window, BITB's reported net flows add up to \gcCumRep{}~BTC and its on-chain
-holdings rise by \gcCumOc{}~BTC, so the chain shows \gcCumPct\% of the cumulative reported flow.
-
-\emph{Daily flow and timing.} Table~\ref{tab:g5c} and Fig.~\ref{fig:lags}b compare daily flows. The
-slopes are \gcBLag{} on the day before the trade, \gcBZero{} on the trade day, \gcBOne{} on the next day,
-\gcBTwo{} two days after and \gcBThree{} three days after. Their sum, the visibility share, is \gcShare{}
-($t = \gcShareT$, \gcNDays{} trading days): essentially all of BITB's reported flow appears on-chain,
-two-thirds of it on the day after the trade. On the 20\% of days with the largest flows the share is
-\gcBigShare. Under cash creations the share is \gcPreShare{} (standard error \gcPreShareSE) and under
-in-kind creations \gcPostShare{} (\gcPostShareSE), equal within sampling error. In-kind creations made
-settlement faster rather than more visible: the next-day slope rises from \gcPreBOne{} to \gcPostBOne,
-and the slope two days after falls from \gcPreBTwo{} to \gcPostBTwo.
+Daily flows and lag. From Table VII and Figure 1b, the daily rate of flow is 0.02, 0.18, 0.68, 0.10 and
+0.05 on the preceding, same, 1\textsuperscript{st}, 2\textsuperscript{nd} and 3\textsuperscript{rd} day
+respectively relative to the trade. The summed proportion of visible flow is 1.01 (t=6.9, 586 days), i.e.
+virtually 100\% of reported flow is visible and predominantly (2/3rds) on the following day. In the top 20\%
+of flow days the proportion is 0.92. For cash and in kind creation we estimate 0.95 (se 0.19) and 1.13 (se
+0.11) respectively, consistent given sample sizes. Switching to in kind creation does not change the overall
+proportion visible, but accelerates the timing of visible flow (i.e. increases the coefficient on the lag 1
+flow from 0.63 to 0.86 and reduces the lag 2 coefficient from 0.12 to 0.04).
 
 \IfFileExists{generated/tab_g5c.tex}{\input{generated/tab_g5c.tex}}{}
 
-\emph{Aligning to the 4~pm cutoff.} Measured in trading-day windows that end at 4~pm New York time, the
-next-day relationship becomes tighter (Table~\ref{tab:g5c-nav}): the slope is \gcNavOne{} and $R^2$ rises
-from \gcCalOneRsq{} with UTC days to \gcNavOneRsq. The single regression of equation~\eqref{eq:dl} explains
-$R^2 = \gcDlRsq$ of the daily on-chain flow, with a visibility share of \gcDlShare{} (standard error
-\gcDlShareSE). Almost all of it sits on the previous trading day's flow ($c_1 = \gcDlOneB$), and the
-placebo term for the next day's flow is near zero ($c_{-1} = \gcDlLeadB$, $t = \gcDlLeadT$). The low
-$R^2$ of the summed UTC-day measure (\gcFullRsq) therefore came mainly from how the flows were lined up
-and summed, not from noise in the data.
+If we define the trading day to close at 4pm Eastern time the visibility on the subsequent day increases
+(Table VIII) with a coefficient of 0.86 and $R^2$ increasing to 0.35 from 0.30 using UTC based days. Overall
+we can explain 40\% of the variation in the daily blockchain flow using the single equation ($R^2$=0.40) and
+the implied visibility ratio is 1.09 (se 0.25). Almost entirely this is driven by the flow on the previous
+trading day (coefficient $\beta_1$=0.96) with a negligible coefficient for $\beta_{-1}$ (-0.03, t=-0.41). Hence
+the very low $R^2$ of the summed daily flow using UTC days ($R^2$=0.16) reflects the way the flows are
+aggregated.
 
 \IfFileExists{generated/tab_g5c_nav.tex}{\input{generated/tab_g5c_nav.tex}}{}
 
-\emph{Missing labels.} Dropping a quarter of BITB's addresses lowers the measured visibility share to
-\gcDropQuarterShare{} on average (10th--90th percentile of draws \gcDropQuarterLo--\gcDropQuarterHi);
-dropping half lowers it to \gcDropHalfShare{} (\gcDropHalfLo--\gcDropHalfHi), and dropping three quarters
-to \gcDropThreeQShare. Measured visibility falls about one-for-one with the share of addresses known, and
-becomes more uncertain. A visibility estimate built on incomplete labels therefore measures the labels as
-much as the fund.
+Excluding addresses. If we remove 25\% of BITB addresses the average visibility reduces to 0.77 (10th-90th
+percentile 0.63-0.89) and if we remove 50\% we get 0.50 (0.32-0.70) and 75\% we get 0.24. Visibility is
+approximately proportional to the fraction of addresses we include and the range of possible estimates
+increases. So if we do not have full knowledge of the relevant labels we will under-estimate visibility by a
+similar proportion.
