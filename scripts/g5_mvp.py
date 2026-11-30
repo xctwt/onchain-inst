@@ -24,7 +24,7 @@ from pathlib import Path
 import numpy as np
 import polars as pl
 
-from onchain_inst.g5 import parse_farside
+from onchain_inst.g5 import load_farside
 from onchain_inst.g5.stats import ols_hac, oos_r2
 
 LEADS = [-1, 0, 1, 2]  # on-chain day relative to the ETF trade day
@@ -63,7 +63,7 @@ def load_daily(data_dir: Path) -> pl.DataFrame:
 
 def build_panel(data_dir: Path, onchain: list[str], flow: str = "total") -> pl.DataFrame:
     """One row per US trading day; `flow` is a Farside column (all funds, or one ticker)."""
-    flows = parse_farside((data_dir / "raw/farside/btc_all.html").read_text(encoding="utf8", errors="ignore"))
+    flows = load_farside(data_dir)
     daily = load_daily(data_dir)
     p = (flows.filter(pl.col("total") != 0).select("date", flow)  # exact 0 = US market holiday
          .join(daily, on="date", how="left")

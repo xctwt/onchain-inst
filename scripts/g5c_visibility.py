@@ -25,7 +25,7 @@ import polars as pl
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # -I drops the script directory
 from g5_mvp import IN_KIND  # noqa: E402
 
-from onchain_inst.g5 import parse_farside  # noqa: E402
+from onchain_inst.g5 import load_farside  # noqa: E402
 from onchain_inst.g5.stats import ols_hac  # noqa: E402
 from onchain_inst.g5.visibility import daily_fund_balance, trading_window_flows  # noqa: E402
 
@@ -33,10 +33,13 @@ LAGS = [-1, 0, 1, 2, 3]  # on-chain calendar day relative to the ETF trade day
 
 
 def load(data_dir: Path):
-    labels = pl.read_csv(data_dir / "labels/bitb_custody.csv", try_parse_dates=True)
+    lab = data_dir / "labels/bitb_custody.csv"
+    if not lab.exists():  # the committed snapshot uses the repository's own label file
+        lab = Path(__file__).resolve().parents[1] / "data/labels/bitb_custody.csv"
+    labels = pl.read_csv(lab, try_parse_dates=True)
     snaps = pl.read_parquet(data_dir / "interim/g5c/bitb_snapshots.parquet")
     deltas = pl.read_parquet(data_dir / "interim/g5c/bitb_deltas.parquet")
-    flows = parse_farside((data_dir / "raw/farside/btc_all.html").read_text(encoding="utf8", errors="ignore"))
+    flows = load_farside(data_dir)
     price = pl.read_parquet(data_dir / "interim/g5/coinmetrics.parquet").select("date", "PriceUSD")
     return labels, snaps, deltas, flows, price
 

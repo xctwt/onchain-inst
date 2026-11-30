@@ -1,6 +1,7 @@
 # data/
 
-Raw and derived data are gitignored. Expected layout:
+`snapshot/` holds the committed analysis inputs used for the paper (see `snapshot/README.md`).
+Everything else here is downloaded by the fetch scripts and gitignored. Expected layout:
 
 - `raw/` – direct exports (e.g. transfers from an archive node, Dune, Allium, BigQuery `crypto_ethereum`)
 - `interim/` – normalised transfer tables matching `onchain_inst.features.TRANSFER_SCHEMA`

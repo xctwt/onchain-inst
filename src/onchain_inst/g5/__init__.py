@@ -7,6 +7,6 @@ Bitcoin blockchain, bucketed by transaction size.
 """
 
 from .buckets import SIZE_EDGES_USD, bucket_labels, daily_size_buckets
-from .sources import parse_farside
+from .sources import load_farside, parse_farside
 
-__all__ = ["SIZE_EDGES_USD", "bucket_labels", "daily_size_buckets", "parse_farside"]
+__all__ = ["SIZE_EDGES_USD", "bucket_labels", "daily_size_buckets", "load_farside", "parse_farside"]
