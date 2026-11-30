@@ -1,25 +1,30 @@
 # research/
 
-LaTeX write-ups. The Markdown map in `docs/literature/review.md` covers the whole field; the documents
-here go deeper on one gap at a time.
-
-- **`literature-review/`**: G5 ("Caught on Tape" for crypto). Covers the equity template, the closest crypto
-  work, a precise statement of the gap, and a feasibility MVP.
-- **`TODO.md`**: open tasks, citations still to verify, and next research steps.
+- **`literature-review/`**: the paper, "Caught on Chain? Checking On-Chain Signals of Institutional Activity
+  against Bitcoin ETF Flows" (LaTeX, IEEE conference template). `sections/` holds the text, `generated/` the
+  tables, figures and numbers written by the scripts.
+- **`TODO.md`**: working notes and research steps beyond the paper.
 
 ## Build
 
 ```sh
 cd research/literature-review
-tectonic -X compile main.tex      # or: latexmk -pdf main.tex
+tectonic -X compile main.tex      # or: latexmk -pdf main.tex, or upload the folder to Overleaf
 ```
 
-Uses only standard packages (booktabs, makecell, natbib, hyperref, enumitem). Builds without overfull boxes
-under Tectonic 0.17 (Windows binary from the GitHub releases page; no TeX distribution needed).
+Uses only standard packages (IEEEtran, natbib, booktabs, makecell, graphicx, hyperref, enumitem). Builds with
+Tectonic 0.17 (XeTeX) and with pdfLaTeX; the font setup in `main.tex` picks Times for either engine.
 
-## Regenerating the MVP tables
+## Regenerating the tables, figures and numbers
 
-`literature-review/generated/` is written by the MVP and committed so the PDF builds without data.
+`literature-review/generated/` is committed so the PDF builds without data. To regenerate it from the
+committed data snapshot (about 20 seconds):
+
+```sh
+uv run python -I -X utf8 scripts/reproduce_all.py           # add --check to compare against the committed files
+```
+
+To rebuild from freshly downloaded data instead (results will differ slightly, see `data/snapshot/README.md`):
 
 ```sh
 uv run python -I -X utf8 scripts/g5_fetch_aggregates.py data          # Coin Metrics + Santiment, ~1 min
@@ -28,6 +33,7 @@ uv run python -I -X utf8 scripts/g5_mvp.py data research/literature-review/gener
 uv run python -I -X utf8 scripts/g5_robustness.py data research/literature-review/generated   # ~1 min
 uv run python -I -X utf8 scripts/g5c_fetch_bitb.py data          # Wayback + mempool.space, ~1 h, resumable
 uv run python -I -X utf8 scripts/g5c_visibility.py data research/literature-review/generated
+uv run python -I -X utf8 scripts/g5_figures.py research/literature-review/generated
 ```
 
 The Farside page must be saved first, with a browser User-Agent; plain requests get a 403:

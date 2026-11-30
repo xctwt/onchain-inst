@@ -82,3 +82,16 @@ def test_table_labels_are_math_not_code_names():
     note = controls_note(["F_lag1", "ret", "log_spot_vol"], ["F_lag1"])
     assert note.endswith(r"Not shown: $r_t$, $\log V_t$.")
     assert controls_note(["F_lag1"], []).endswith(r"$F_{t-1}$ (coefficients not shown).")
+
+
+def test_load_farside_prefers_snapshot_csv(tmp_path):
+    from onchain_inst.g5 import load_farside
+
+    (tmp_path / "raw/farside").mkdir(parents=True)
+    (tmp_path / "raw/farside/btc_all.html").write_text(FARSIDE)
+    from_html = load_farside(tmp_path)
+    from_html.write_csv(tmp_path / "farside_flows.csv")
+    (tmp_path / "raw/farside/btc_all.html").unlink()  # the CSV alone must be enough
+    from_csv = load_farside(tmp_path)
+    assert from_csv.equals(from_html)
+    assert from_csv.schema == from_html.schema

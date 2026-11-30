@@ -1,36 +1,32 @@
-# TODO(author): replace the bracketed placeholders and add the arXiv identifier once assigned.
+# TODO(authors): replace the bracketed placeholders with every team member's name.
 cff-version: 1.2.0
 message: "If you use this code or its results, please cite the paper below."
-title: "onchain-inst: research toolkit for detecting institutional activity on public blockchains"
+title: "onchain-inst: code and data for 'Caught on Chain?'"
 type: software
 license: MIT
 repository-code: "https://github.com/xctwt/onchain-inst"
 authors:
-  - given-names: "[Student Given Name]"
-    family-names: "[Student Family Name]"
-    affiliation: "[Affiliation]"
-  - given-names: "[Professor Given Name]"
-    family-names: "[Professor Family Name]"
-    affiliation: "[Affiliation]"
+  - given-names: "[Team member 1 given name]"
+    family-names: "[Team member 1 family name]"
+    affiliation: "[University]"
+  - given-names: "[Team member 2 given name]"
+    family-names: "[Team member 2 family name]"
+    affiliation: "[University]"
 keywords:
   - bitcoin
   - spot ETF
   - on-chain analytics
   - institutional investors
-  - market microstructure
 preferred-citation:
-  type: article
-  title: "Caught on Chain? Calibrating On-Chain Proxies of Institutional Activity against Disclosed Institutional Flows"
+  type: report
+  title: "Caught on Chain? Checking On-Chain Signals of Institutional Activity against Bitcoin ETF Flows"
   authors:
-    - given-names: "[Student Given Name]"
-      family-names: "[Student Family Name]"
-      affiliation: "[Affiliation]"
-    - given-names: "[Professor Given Name]"
-      family-names: "[Professor Family Name]"
-      affiliation: "[Affiliation]"
+    - given-names: "[Team member 1 given name]"
+      family-names: "[Team member 1 family name]"
+      affiliation: "[University]"
+    - given-names: "[Team member 2 given name]"
+      family-names: "[Team member 2 family name]"
+      affiliation: "[University]"
   year: 2026
-  status: preprint
-  # identifiers:
-  #   - type: other
-  #     value: "arXiv:XXXX.XXXXX"
+  notes: "CSCI 435 Blockchain and Cryptocurrencies, research track project"
   license: CC-BY-4.0
