@@ -47,7 +47,8 @@ def main() -> int:
     args = ap.parse_args()
     if not args.check:
         run(args.out)
-        print(f"done: outputs written to {args.out}")
+        out = args.out.resolve()
+        print(f"done: outputs written to {out.relative_to(ROOT) if out.is_relative_to(ROOT) else out}")
         return 0
     expected = {}
     for line in EXPECTED.read_text(encoding="utf8").splitlines():

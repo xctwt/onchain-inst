@@ -61,7 +61,7 @@ moves with the current date, and the Blockchair download takes about four hours.
 | [`src/onchain_inst/`](src/onchain_inst/) | Library code; the paper's analysis code is in `g5/` (Farside parser, size buckets, BITB reconstruction, regressions with Newey–West errors) |
 | [`data/snapshot/`](data/snapshot/) | Committed analysis inputs for the paper |
 | [`data/labels/`](data/labels/) | BITB custody addresses with source and validity dates |
-| [`notebooks/`](notebooks/) | Exploratory analysis (not needed for the paper) |
+| [`notebooks/`](notebooks/) | `results_overview.ipynb`: the main results as tables and plots, read from `outputs/` (open with `uv run --with jupyter jupyter notebook notebooks/results_overview.ipynb`) |
 | [`docs/literature/`](docs/literature/) | Broader literature notes |
 | [`tests/`](tests/) | Unit tests (`uv run pytest`) |
 
