@@ -238,8 +238,8 @@ def tex_layer_c(c: dict) -> str:
              "log_n_10m_up": r"log count of txs $\geq$\$10M", "us_share_10m_up": r"US-session share of $\geq$\$10M USD",
              "round_share_10m_up": r"whole-BTC share of $\geq$\$10M txs"}
     lines = [r"\begin{table*}[!t]\centering\small",
-             r"\caption{Transaction-level sample (Blockchair): large transactions on extreme-flow and quiet ETF days. "
-             r"Group means; $p$-values from 5{,}000 label permutations.}\label{tab:g5-layer-c}",
+             r"\caption{Blockchair transaction sample - large volumes on very active and inactive ETF days. "
+             r"Group statistics and associated $p$-values (5{,}000 permutations).}\label{tab:g5-layer-c}",
              r"\begin{tabular}{llccccc}", r"\toprule",
              r"Day & Metric & Inflow & Outflow & Quiet & $p$ (big vs.\ quiet) & $p$ (in vs.\ out) \\", r"\midrule"]
     for k in ("t+0", "t+1"):
