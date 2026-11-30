@@ -27,6 +27,16 @@ unclassified, and the evidence comes from a small sample. When \citet{campbell20
 \$20{,}000/\$2{,}500 rule on quarterly changes in institutional ownership, it delivers a \emph{negative}
 $R^2$. Whether a size proxy works is therefore an empirical question that only identity data can settle.
 
+Audits of trade-direction signing algorithms reveal a parallel vulnerability. Using proprietary Nasdaq data
+that record true trade direction, \citet{ellis2000accuracy} find that the quote rule, the tick rule, and
+the \citet{lee1991inferring} rule classify 76.4\%, 77.66\%, and 81.05\% of trades correctly, respectively,
+with sharply lower accuracy for trades executed inside the quotes---introducing systematic bias for large
+trades and high-volume periods. As high-frequency trading strained trade-by-trade signing,
+\citet{easley2012flow} introduced bulk volume classification (BVC) to infer buy and sell volume in volume
+time. Yet when \citet{chakrabarty2015evaluating} audit BVC against true trade direction across a large
+equity sample, conventional tick and Lee--Ready rules still significantly outperform BVC across stocks of
+all sizes, even after iterative optimization.
+
 The same validation cycle recurs in modern retail-trading proxies. \citet{boehmer2021tracking} propose
 identifying retail equity trades from sub-penny price improvement, which \citet{barber2024subpenny} then
 audit using 85{,}000 trades placed directly by the authors. The algorithm flags only about 35\% of those

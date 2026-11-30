@@ -2,10 +2,23 @@
 
 \subsection{Disclosed institutional flows}
 
+\paragraph{Pre-ETF institutional vehicles.} Before US spot-bitcoin ETFs launched in January 2024,
+regulated exchange-traded exposure relied on closed-end trusts and futures-based funds, each shaped by
+distinct arbitrage frictions. For the pre-conversion Bitcoin Investment Trust (later Grayscale's GBTC),
+\citet{almudhaf2018pricing} documents persistent deviations of market price from net asset value averaging
+a 44\% premium in the absence of a creation/redemption mechanism, pointing to ETFs as a more efficient
+structure. Following the October 2021 launch of the first US futures-based bitcoin ETF (ProShares' BITO),
+\citet{chen2025market} show that ETF asset managers became the dominant long-side participants in Chicago
+Mercantile Exchange (CME) bitcoin futures opposite short-side hedge funds, increasing participant
+concentration and improving futures liquidity after a brief three-day dip in pricing efficiency. Neither
+vehicle directly required daily spot bitcoin settlement into audited custody wallets.
+
 \paragraph{Spot ETFs.} Since January 11, 2024, US spot-bitcoin ETFs have published shares outstanding and
 holdings every trading day, which aggregators such as Farside Investors compile into daily net creations
 per fund \citep{farside2026}---the highest-frequency disclosure of institutional-channel demand in crypto.
-Three studies analyze these flows:
+Reviewing their first year, \citet{hornback2025spot} document more than \$75B in new assets under
+management and strong tracking performance relative to bitcoin futures and futures-based ETFs alongside
+inconsistencies in US regulatory decision-making. Three studies analyze daily ETF flows directly:
 \begin{itemize}[nosep]
   \item \citet{oefele2025one} reviews the first year, showing that assets concentrate in one product and
     that daily price changes are the main driver of daily net flows (return chasing).
@@ -16,16 +29,20 @@ Three studies analyze these flows:
     flow (74 basis points with instrumental variables), finding that temporary daily impact is masked by
     strong flow autocorrelation, creating cumulative drift that mimics permanent impact.
 \end{itemize}
-All three relate flows to prices; none links disclosed ETF net creations to on-chain data.
+All four relate ETF performance or flows to prices; none links disclosed ETF net creations to on-chain
+data.
 
 \paragraph{Form~13F filings.} \citet{huang2022marching} use quarterly Form~13F holdings of crypto-linked
 securities (2018--2021) to study institutional entry before spot ETFs existed. Since 2024, Form~13F filings
 disclose institutional holdings of the ETFs themselves. For Q1 2024, \citet{nydig2024etf} reports that
 80.7\% (about 81\%) of shares were held by non-filers, while hedge funds were the largest 13F category at
 8.0\% of total ETF assets---much of it plausibly the long leg of a futures basis trade rather than an
-outright directional bet. Industry trackers report that investment advisers overtook hedge funds in 2025 as
-the basis trade unwound. Thus, Form~13F holdings blend directional institutions with arbitrageurs, whereas
-daily ETF net creations measure gross institutional-channel demand rather than ultimate beneficial owners.
+outright directional bet. That arbitrage incentive is well documented: \citet{schmeling2026crypto} show
+that crypto futures--spot carry can exceed 40\% annualized because leveraged, trend-chasing demand meets
+limited arbitrage capital under regulatory and margin frictions. Industry trackers report that investment
+advisers overtook hedge funds in 2025 as the basis trade unwound. Thus, Form~13F holdings blend
+directional institutions with arbitrageurs, whereas daily ETF net creations measure gross
+institutional-channel demand rather than ultimate beneficial owners.
 
 \paragraph{Regulatory registries.} \citet{saggese2026registry} join an Austrian regulatory register of
 crypto-asset service provider addresses to on-chain BTC, ETH, USDC, and USDT transfers through May 2025,
@@ -35,7 +52,11 @@ intermediaries rather than institutional principals.
 
 \subsection{On-chain flow measures}
 
-\paragraph{Exchange flows and signed order flow.} Using trade records from 34 exchanges,
+\paragraph{Network activity, exchange flows, and signed order flow.} Asset-pricing studies already link
+aggregate on-chain activity to returns: \citet{liu2021risks} establish that cryptocurrency returns are
+exposed to and predicted by crypto-specific network factors capturing user adoption---alongside time-series
+momentum and investor attention---rather than production-cost factors, though aggregate network measures do
+not separate institutional from retail users. Using trade records from 34 exchanges,
 \citet{makarov2020trading} show that a common component of signed volume across exchanges explains 80\% of
 bitcoin returns. \citet{anastasopoulos2026order} aggregate signed cryptocurrency exchange volume (from
 CryptoCompare) across 11 fiat quote currencies---the G10 currencies plus the South Korean won---into
@@ -45,18 +66,36 @@ exchanges and large holders through address clustering, supplying the methodolog
 commercial ``exchange netflow'' metrics. Although widely tracked in industry, exchange net outflows have
 not, to our knowledge, been validated in academic work against a disclosed institutional quantity.
 
-\paragraph{Whale metrics.} Data vendors publish daily counts and volumes of transactions exceeding \$100k
-or \$1M \citep{santiment2026}. The closest academic study is a Philadelphia Fed working paper
-\citep{philfed2026whale}, which defines a whale as a non-exchange, non-smart-contract wallet executing at
-least one transfer above \$50M and measures non-whale activity over 15-minute windows up to one hour after
-public Whale Alert posts. In Bitcoin, alerts draw in previously inactive holders and non-whales trade in
-the whale's direction; in Ethereum, participation barely changes. That study examines how markets react to
-whale alerts, but it does not verify who the whales are.
+\paragraph{Retail versus whale activity.} Distinguishing institutional or large-holder flows from retail
+trading matters because the two groups trade on opposite sides of price moves. Using a 95-country daily
+database of retail crypto-exchange app usage over 2015--2022, \citet{auer2026crypto} show that rising
+Bitcoin prices draw in new retail investors while larger holders sell into rallies, likely profiting at
+retail users' expense. On-chain data vendors attempt to track large holders directly by publishing daily
+counts and volumes of transactions exceeding \$100k or \$1M \citep{santiment2026}. The closest academic
+study is a Philadelphia Fed working paper \citep{philfed2026whale}, which defines a whale as a
+non-exchange, non-smart-contract wallet executing at least one transfer above \$50M and measures non-whale
+activity over 15-minute windows up to one hour after public Whale Alert posts. In Bitcoin, alerts draw in
+previously inactive holders and non-whales trade in the whale's direction; in Ethereum, participation
+barely changes. That study examines how markets react to whale alerts, but it does not verify who the
+whales are.
 
 \subsection{Custody and creation mechanics governing on-chain visibility}
 
-Whether disclosed ETF net creations leave an on-chain trace depends on how coins are custodied and how
-shares are created and redeemed:
+Equity and fixed-income ETF microstructure shows that primary-market creations and redemptions are neither
+frictionless nor instantaneous. \citet{bendavid2018etfs} establish that secondary-market ETF liquidity
+shocks propagate to underlying basket securities through the authorized-participant (AP) arbitrage channel,
+increasing nonfundamental volatility and negative return autocorrelation. Even with active AP arbitrage,
+\citet{petajisto2017inefficiencies} documents persistent deviations between ETF prices and net asset values
+within bands of roughly 100--200 basis points, widest in funds holding less liquid or international
+securities. Two AP mechanisms bear directly on how and when spot-bitcoin ETF flows reach the blockchain.
+First, \citet{pan2017etf} show in corporate bond ETFs that APs' dual roles as underlying-market dealers and
+ETF arbitrageurs create an inventory-management conflict that reduces arbitrage capacity and can distort
+creation and redemption under liquidity mismatch. Second, \citet{evans2026operational} show that ETF market
+makers routinely satisfy excess secondary-market demand through ``operational shorting''---selling shares
+not yet created---which decouples the timing of secondary-market demand from primary-market share creation.
+
+In spot-bitcoin ETFs, these AP frictions interact with custody concentration and the SEC's creation rules
+to determine whether disclosed net creations leave a timely on-chain trace:
 
 \begin{description}[style=nextline,leftmargin=1.5em]
   \item[Custody concentration.] Across Q3 2026 Form~10-Q filings (as of September 30, 2026; 1.28 million
