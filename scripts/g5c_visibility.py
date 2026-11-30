@@ -231,7 +231,7 @@ def tex_table(v1: dict, v2: dict) -> str:
                                   ("post_inkind", "In-kind allowed"), ("big_days", "Largest 20\\% of days"))
             if k in v2]
     lines = [r"\begin{table*}[!t]\centering\small",
-             r"\caption{G5c pilot, Bitwise BITB. Daily on-chain net flow into the issuer-published custody "
+             r"\caption{Bitwise BITB custody tracking. Daily on-chain net flow into the issuer-published custody "
              r"addresses (BTC) on the fund's reported daily flow (Farside, converted to BTC), one regression per "
              r"on-chain day. Coefficients with Newey--West (5 lags) $t$-statistics. The visibility share is the "
              r"slope of the summed flow on days $t\ldots t+3$.}\label{tab:g5c}",

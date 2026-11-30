@@ -193,7 +193,7 @@ def tex_pretrade(r5: dict) -> str:
     ev = r5["events"]
     cols = [("creations", "Largest creations"), ("redemptions", "Largest redemptions"), ("all_days", "All days")]
     lines = [r"\begin{table*}[!t]\centering\small",
-             r"\caption{Exchange net outflow around the largest ETF flow days. Abnormal Coin Metrics exchange net "
+             r"\caption{Exchange net outflow around the largest ETF flow days. Unusual Coin Metrics exchange net "
              r"outflow (thousand BTC) on calendar day $t+k$ relative to ETF trade day $t$: outflow minus its mean over "
              rf"days $t-33\ldots t-4$. Event days are the top and bottom {100 * r5['event_quantile']:.0f}\% of daily "
              r"net creations $F_t$; 95\% bootstrap intervals over events in brackets. Negative values mean coins "

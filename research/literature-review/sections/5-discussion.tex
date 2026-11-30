@@ -31,8 +31,8 @@ be followed on-chain, with a predictable one-day settlement lag.
   \item \textbf{Free-tier data.} Santiment's free tier covers only \gBSanN{} trading days, and the
     transaction-level sample has just 24 event days, too few for controls, so it is descriptive only.
   \item \textbf{Time alignment.} The aggregate test uses UTC calendar days, which cut across the funds'
-    4~pm New York trading day. The BITB results show that better alignment tightens the relationship, so the
-    aggregate signal is probably understated.
+    4~pm New York trading day. For BITB, better alignment tightened the relationship, so the aggregate
+    signal may be understated.
   \item \textbf{Price conversion.} Farside reports dollar flows, which we convert to bitcoin at a daily
     reference price rather than each fund's own closing value. This adds some noise.
   \item \textbf{Precision of placebo tests.} With 500 placebo runs, the smallest possible $p$-value is about

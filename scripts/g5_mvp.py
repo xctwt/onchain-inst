@@ -238,7 +238,7 @@ def tex_layer_c(c: dict) -> str:
              "log_n_10m_up": r"log count of txs $\geq$\$10M", "us_share_10m_up": r"US-session share of $\geq$\$10M USD",
              "round_share_10m_up": r"whole-BTC share of $\geq$\$10M txs"}
     lines = [r"\begin{table*}[!t]\centering\small",
-             r"\caption{Layer C: Blockchair size buckets on extreme-flow and quiet ETF days. "
+             r"\caption{Transaction-level sample (Blockchair): large transactions on extreme-flow and quiet ETF days. "
              r"Group means; $p$-values from 5{,}000 label permutations.}\label{tab:g5-layer-c}",
              r"\begin{tabular}{llccccc}", r"\toprule",
              r"Day & Metric & Inflow & Outflow & Quiet & $p$ (big vs.\ quiet) & $p$ (in vs.\ out) \\", r"\midrule"]
@@ -327,7 +327,7 @@ def main():
     (args.out_dir / "tab_g5_size.tex").write_text(tex_incremental(
         [("$|F_t|$ on size buckets\\\\Santiment window", res["B_size_abs"])],
         [*ABS_CONTROLS, *size_vars], "tab:g5-size",
-        r"Unsigned size-bucket test (the CRS analog). Absolute ETF flow $|F_t|$ on log USD transaction volume "
+        r"Size-bucket test (no buy or sell direction). Absolute ETF flow $|F_t|$ on log USD transaction volume "
         r"by transaction size (Santiment), days $t$ and $t+1$. "
         + controls_note(ABS_CONTROLS, [*ABS_CONTROLS]) +
         r" Newey--West (5 lags) $t$-statistics in parentheses."))
