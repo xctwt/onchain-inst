@@ -1,4 +1,3 @@
-# TODO(authors): replace the bracketed placeholders with every team member's name.
 cff-version: 1.2.0
 message: "If you use this code or its results, please cite the paper below."
 title: "onchain-inst: code and data for 'Caught on Chain?'"
@@ -6,12 +5,7 @@ type: software
 license: MIT
 repository-code: "https://github.com/xctwt/onchain-inst"
 authors:
-  - given-names: "[Team member 1 given name]"
-    family-names: "[Team member 1 family name]"
-    affiliation: "[University]"
-  - given-names: "[Team member 2 given name]"
-    family-names: "[Team member 2 family name]"
-    affiliation: "[University]"
+  - alias: "xctwt"
 keywords:
   - bitcoin
   - spot ETF
@@ -21,12 +15,7 @@ preferred-citation:
   type: report
   title: "Caught on Chain? Checking On-Chain Signals of Institutional Activity against Bitcoin ETF Flows"
   authors:
-    - given-names: "[Team member 1 given name]"
-      family-names: "[Team member 1 family name]"
-      affiliation: "[University]"
-    - given-names: "[Team member 2 given name]"
-      family-names: "[Team member 2 family name]"
-      affiliation: "[University]"
+    - alias: "xctwt"
   year: 2026
   notes: "CSCI 435 Blockchain and Cryptocurrencies, research track project"
   license: CC-BY-4.0

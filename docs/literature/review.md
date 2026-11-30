@@ -97,8 +97,7 @@ On-chain detection therefore sees the custodian rather than the client. No acade
 → *Contribution:* an event study of daily ETF flow data (issuer holdings files) against labeled custodian wallet movements, to measure what share of institutional flow is visible on-chain at all.
 → *Status (2026-10-16):* pilot done for Bitwise BITB, whose issuer published its Coinbase Custody addresses (recovered from
 Wayback captures, `data/labels/bitb_custody.csv`). About 99% of its reported flow is visible on-chain, mostly one day after the
-trade. For this fund custody does **not** hide the flow; what is missing for other funds is the address labels. See
-`research/literature-review/` Section "G5c pilot".
+trade. For this fund custody does **not** hide the flow; what is missing for other funds is the address labels.
 
 **G4. Size proxies ignore transaction structure.**
 BIS WP 1359 shows that most stablecoin transfers are legs of composite transactions. Flash loans,
@@ -112,7 +111,7 @@ TradFi calibrates high-frequency trade-size proxies against low-frequency *discl
 the low-frequency disclosures exist too: 13F filings of crypto-ETF holders, ETF daily holdings, and
 corporate treasury reports (10-Q/8-K). Nobody has joined the two.
 → *Contribution:* **this looks like the strongest gap**. Calibrate on-chain size and behaviour features so they predict disclosed institutional holdings changes, then use the fitted model as a daily institutional-flow index.
-→ *Status (2026-10-16):* deep-dive and feasibility MVP in [`research/literature-review/`](../../research/literature-review/).
+→ *Status (2026-10-16):* deep-dive and feasibility analysis done (see the scripts in `scripts/`).
 Signed exchange net outflows explain daily spot-ETF creations beyond returns, volume and lagged flows, also in
 rolling out-of-sample tests, and mostly through IBIT. The signal grows over the sample, but placebo break dates show
 the growth is not tied to the July 2025 in-kind change. Unsigned size buckets explain nothing. The gap is split there into G5a–G5e.

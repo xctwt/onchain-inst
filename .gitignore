@@ -20,5 +20,9 @@ research/**/*.fls
 research/**/*.out
 research/**/*.toc
 research/**/*.synctex.gz
-!research/literature-review/generated/fig_*.pdf
 !data/snapshot/**/*.parquet
+
+# The paper itself (LaTeX source, generated tables and figures) is kept locally, not in the repository
+research/literature-review/
+# Default output folder of scripts/reproduce_all.py
+outputs/

@@ -1,6 +1,6 @@
 # TODO
 
-Working list for the G5 deep-dive (`research/literature-review/`). Updated 2026-11-20.
+Working list for the G5 deep-dive. Updated 2026-11-20.
 Gap labels (G5a–G5e) refer to Section 5 of `main.tex`.
 
 ## Now: finish the MVP

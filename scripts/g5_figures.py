@@ -3,7 +3,7 @@
 Reads only the JSON files that g5_mvp.py, g5_robustness.py and g5c_visibility.py write into the paper's
 generated/ folder, so it runs from a clean clone without any downloaded data:
 
-    uv run python -I -X utf8 scripts/g5_figures.py research/literature-review/generated
+    uv run python -I -X utf8 scripts/g5_figures.py outputs
 
 Writes fig_lag_profile.pdf, fig_bitb_holdings.pdf and fig_event_study.pdf into the same folder.
 """
@@ -122,4 +122,4 @@ def main(gen_dir: str) -> None:
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else "research/literature-review/generated")
+    main(sys.argv[1] if len(sys.argv) > 1 else "outputs")

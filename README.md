@@ -1,21 +1,15 @@
-<img src="assets/icon.svg" width="64" height="64" alt="">
+Repository containing the code to reproduce figures/tables etc. from
 
-# Caught on Chain?
+  Caught on Chain? Checking On-Chain Signals of Institutional Activity against Bitcoin ETF Flows
 
-Code and data for the paper **"Caught on Chain? Checking On-Chain Signals of Institutional Activity against
-Bitcoin ETF Flows"** by [Team member 1] and [Team member 2] (CSCI 435 Research Track, 2026).
-<!-- TODO(authors): fill in the team members' names. -->
+  (CSCI 435 Research Track 2026)
 
-The paper asks whether the daily money flows that US spot-bitcoin ETFs disclose leave a visible trace in
-public Bitcoin blockchain data:
+Can we observe any 'footprint' of the US Spot Bitcoin ETF (SB-ETF) daily inflows/outflows in the public domain of the Bitcoin blockchain?
 
-- Bitcoin leaving exchanges on the ETF trade day and the day after explains part of the daily ETF flow beyond
-  prices, trading volume and the previous day's flow, and the match beats 500 time-shifted placebo runs.
-  Unsigned transaction-size buckets explain nothing.
-- For one fund, Bitwise BITB, which published its custody addresses, the whole reported flow shows up
-  on-chain, almost all of it the next trading day.
+*   Known outflows from CEXes (centralised exchanges, on ETF day+1) are significantly (p<0.002) correlated with the SB-ETF flow, controlling for price, traded volume and flow(t-1). No correlation with published magnitude of un-signed txns.
+*   For one SB-ETF (Bitwise:BITB) that has released their cold storage wallet addresses, ~100% of the ETF flow can be observed on-chain (primarily day+1).
 
-Every table, figure and number in the paper is written by a script in this repository.
+All analysis is performed via the scripts in this repository. Input data (data/snapshot/) is ~700 KB and includes provenance & date-retrieved (16-Oct-2026). Data span 11-Jan-2024 to 15-Oct-2026.
 
 ## Quick start (clean clone, a few minutes including install)
 
@@ -28,19 +22,13 @@ cd onchain-inst
 
 uv sync                                                        # or: python -m venv .venv, activate it, pip install -r requirements.txt
 uv run pytest                                                  # 14 unit tests
-uv run python -I -X utf8 scripts/reproduce_all.py --check     # rebuild all outputs and compare with the committed ones
+uv run python -I -X utf8 scripts/reproduce_all.py --check     # rebuild all outputs and verify them
 ```
 
-`--check` reruns the whole analysis from the committed data snapshot in a temporary folder and should print
-`16 of 16 committed outputs reproduced byte-for-byte`. Without `--check`, the outputs are rewritten in
-`research/literature-review/generated/`. With pip instead of uv, drop the `uv run` prefix.
-
-Then build the PDF:
-
-```sh
-cd research/literature-review
-tectonic -X compile main.tex       # Tectonic 0.17; or: latexmk -pdf main.tex; or upload the folder to Overleaf
-```
+`--check` reruns the whole analysis from the committed data snapshot in a temporary folder, compares every
+output with the checksums in `scripts/expected_outputs.sha256`, and should print
+`16 of 16 outputs match the recorded checksums`. Without `--check`, the outputs are written to `outputs/`
+(or to the folder given with `--out`). With pip instead of uv, drop the `uv run` prefix.
 
 ## What runs where
 
@@ -52,17 +40,13 @@ tectonic -X compile main.tex       # Tectonic 0.17; or: latexmk -pdf main.tex; o
 | Figures, drawn from the three `*_results.json` files | `scripts/g5_figures.py` | `fig_lag_profile.pdf`, `fig_bitb_holdings.pdf`, `fig_event_study.pdf` |
 | All of the above, in order | `scripts/reproduce_all.py` | |
 
-All outputs go to `research/literature-review/generated/`. The paper reads its numbers from the
-`*_numbers.tex` macro files, so the text cannot drift from the tables.
+All outputs go to `outputs/`: the tables as LaTeX, the numbers quoted in the paper as LaTeX macros
+(`*_numbers.tex`), the full results as JSON, and the figures as PDF.
 
 Random seeds are fixed in the code: `20261016` for the placebo draws (`g5_mvp.py`) and the missing-label
 simulation (`g5c_visibility.py`), and `20261120` for the event-study bootstrap (`g5_robustness.py`).
 
 ## Data
-
-The analysis inputs used for the paper are committed in [`data/snapshot/`](data/snapshot/) (about 0.7 MB),
-with their sources and retrieval date (October 16, 2026). The sample runs from January 11, 2024 to
-October 15, 2026.
 
 To download fresh data instead, run the fetch scripts (`scripts/g5_fetch_*.py`, `scripts/g5c_fetch_bitb.py`)
 as described in [`research/README.md`](research/README.md), then pass `data` instead of `data/snapshot` to the
@@ -73,8 +57,7 @@ moves with the current date, and the Blockchair download takes about four hours.
 
 | Path | Contents |
 |---|---|
-| [`research/literature-review/`](research/literature-review/) | The paper (LaTeX, IEEE conference template) and its script-generated tables, figures and numbers |
-| [`scripts/`](scripts/) | Data download (`g5_fetch_*`, `g5c_fetch_bitb.py`), analysis, figures, `reproduce_all.py` |
+| [`scripts/`](scripts/) | Data download (`g5_fetch_*`, `g5c_fetch_bitb.py`), analysis, figures, `reproduce_all.py` and the output checksums |
 | [`src/onchain_inst/`](src/onchain_inst/) | Library code; the paper's analysis code is in `g5/` (Farside parser, size buckets, BITB reconstruction, regressions with Newey–West errors) |
 | [`data/snapshot/`](data/snapshot/) | Committed analysis inputs for the paper |
 | [`data/labels/`](data/labels/) | BITB custody addresses with source and validity dates |
@@ -92,13 +75,11 @@ The analysis code is our own. It depends on these libraries, used unmodified:
 | [Polars](https://pola.rs/) | data frames | MIT |
 | [Matplotlib](https://matplotlib.org/) | figures | Matplotlib License (PSF-based) |
 | [pytest](https://pytest.org/) | tests | MIT |
-| [IEEEtran](https://ctan.org/pkg/ieeetran) | paper template | LPPL 1.3 |
 
 Exact versions are pinned in `uv.lock` and `requirements.txt`.
 
 ## License
 
 - Code: [MIT](LICENSE).
-- Paper text and figures in `research/`: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - `data/snapshot/` contains third-party data in reduced form for reproducing the paper; see its README for
   sources and terms. Address labels in `data/labels/` are compiled from the issuer's public disclosures.

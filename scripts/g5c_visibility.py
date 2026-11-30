@@ -1,6 +1,6 @@
 """G5c pilot: how much of Bitwise BITB's reported flow is visible in its published custody addresses?
 
-    uv run python -I -X utf8 scripts/g5c_visibility.py data research/literature-review/generated
+    uv run python -I -X utf8 scripts/g5c_visibility.py data outputs
 
 Inputs come from scripts/g5c_fetch_bitb.py (addresses, snapshots, on-chain deltas), the Farside
 flow table and Coin Metrics prices. The window is limited to the period in which the issuer

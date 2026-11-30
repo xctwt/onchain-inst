@@ -13,7 +13,7 @@ Every test asks whether on-chain data adds explanatory power *beyond* what retur
 and yesterday's flow already explain, since ETF flows chase returns and on-chain activity rises
 with volatility. Placebo p-values come from circularly shifting the on-chain series.
 
-    uv run python -I -X utf8 scripts/g5_mvp.py data research/literature-review/generated
+    uv run python -I -X utf8 scripts/g5_mvp.py data outputs
 """
 
 import argparse

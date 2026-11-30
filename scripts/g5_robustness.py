@@ -8,7 +8,7 @@ R4  Out-of-sample: expanding and rolling (250 trading days) windows, refit every
 R5  Pre-trade outflows: do the negative day t-2/t-1 coefficients survive volatility controls, and do
     coins move onto exchanges before the largest creation days (event study)?
 
-    uv run python -I -X utf8 scripts/g5_robustness.py data research/literature-review/generated
+    uv run python -I -X utf8 scripts/g5_robustness.py data outputs
 """
 
 import argparse
