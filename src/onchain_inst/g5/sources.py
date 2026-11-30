@@ -93,3 +93,12 @@ def fetch_santiment(metric: str, start: date, end: date, slug: str = "bitcoin") 
     data = payload["data"]["getMetric"]["timeseriesData"]
     return pl.DataFrame(data, schema={"datetime": pl.Utf8, "value": pl.Float64}).select(
         date=pl.col("datetime").str.slice(0, 10).str.to_date(), **{metric: pl.col("value")})
+
+
+def load_farside(data_dir: Path) -> pl.DataFrame:
+    """Farside flows from the committed CSV snapshot (data/snapshot) if present, else from the saved page."""
+    csv = data_dir / "farside_flows.csv"
+    if csv.exists():
+        cols = csv.read_text(encoding="utf8").splitlines()[0].strip().split(",")
+        return pl.read_csv(csv, schema={c: (pl.Date if c == "date" else pl.Float64) for c in cols})
+    return parse_farside((data_dir / "raw/farside/btc_all.html").read_text(encoding="utf8", errors="ignore"))

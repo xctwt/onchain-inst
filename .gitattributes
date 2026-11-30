@@ -1,0 +1,4 @@
+# Script outputs and the data snapshot are compared byte-for-byte by scripts/reproduce_all.py --check,
+# so git must never convert their line endings.
+research/literature-review/generated/** -text
+data/snapshot/** -text

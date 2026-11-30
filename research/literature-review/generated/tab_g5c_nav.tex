@@ -1,4 +1,4 @@
-\begin{table}[htbp]\centering\small
+\begin{table*}[!t]\centering\small
 \caption{BITB visibility under two time alignments. Left: on-chain flow on UTC calendar day $t+k$ (Table~\ref{tab:g5c}). Right: on-chain flow in the trading-day window ending at 4 pm ET on trading day $t+k$ (weekends and holidays roll into the next window). Each row is a separate regression on the fund's reported flow $F_t$ (BTC); the window share sums days $t\ldots t+3$. The distributed-lag panel regresses the window-$t$ flow on $F_{t+1},F_t,\ldots,F_{t-3}$ jointly; its visibility share is the sum of the $F_t\ldots F_{t-3}$ coefficients and $F_{t+1}$ is a placebo. Newey--West (5 lags) $t$-statistics in parentheses.}\label{tab:g5c-nav}
 \begin{tabular}{lcccc}
 \toprule
@@ -24,4 +24,4 @@ $F_{t-3}$ & & & 0.045 (0.72) & \\
 Visibility share (sum) & & & 1.089 (4.32) & 0.400 \\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}

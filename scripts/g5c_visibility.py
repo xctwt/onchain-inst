@@ -25,7 +25,7 @@ import polars as pl
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # -I drops the script directory
 from g5_mvp import IN_KIND  # noqa: E402
 
-from onchain_inst.g5 import parse_farside  # noqa: E402
+from onchain_inst.g5 import load_farside  # noqa: E402
 from onchain_inst.g5.stats import ols_hac  # noqa: E402
 from onchain_inst.g5.visibility import daily_fund_balance, trading_window_flows  # noqa: E402
 
@@ -33,10 +33,13 @@ LAGS = [-1, 0, 1, 2, 3]  # on-chain calendar day relative to the ETF trade day
 
 
 def load(data_dir: Path):
-    labels = pl.read_csv(data_dir / "labels/bitb_custody.csv", try_parse_dates=True)
+    lab = data_dir / "labels/bitb_custody.csv"
+    if not lab.exists():  # the committed snapshot uses the repository's own label file
+        lab = Path(__file__).resolve().parents[1] / "data/labels/bitb_custody.csv"
+    labels = pl.read_csv(lab, try_parse_dates=True)
     snaps = pl.read_parquet(data_dir / "interim/g5c/bitb_snapshots.parquet")
     deltas = pl.read_parquet(data_dir / "interim/g5c/bitb_deltas.parquet")
-    flows = parse_farside((data_dir / "raw/farside/btc_all.html").read_text(encoding="utf8", errors="ignore"))
+    flows = load_farside(data_dir)
     price = pl.read_parquet(data_dir / "interim/g5/coinmetrics.parquet").select("date", "PriceUSD")
     return labels, snaps, deltas, flows, price
 
@@ -227,8 +230,8 @@ def tex_table(v1: dict, v2: dict) -> str:
     cols = [(k, nm) for k, nm in (("full", "Full window"), ("pre_inkind", "Cash creations"),
                                   ("post_inkind", "In-kind allowed"), ("big_days", "Largest 20\\% of days"))
             if k in v2]
-    lines = [r"\begin{table}[htbp]\centering\small",
-             r"\caption{G5c pilot, Bitwise BITB. Daily on-chain net flow into the issuer-published custody "
+    lines = [r"\begin{table*}[!t]\centering\small",
+             r"\caption{Bitwise BITB custody tracking. Daily on-chain net flow into the issuer-published custody "
              r"addresses (BTC) on the fund's reported daily flow (Farside, converted to BTC), one regression per "
              r"on-chain day. Coefficients with Newey--West (5 lags) $t$-statistics. The visibility share is the "
              r"slope of the summed flow on days $t\ldots t+3$.}\label{tab:g5c}",
@@ -245,14 +248,14 @@ def tex_table(v1: dict, v2: dict) -> str:
               " & " + " & ".join(f"({v2[c]['share_window']['t']:.2f})" for c, _ in cols) + r" \\",
               r"$R^2$ & " + " & ".join(f"{v2[c]['share_window']['r2']:.3f}" for c, _ in cols) + r" \\",
               r"Trading days & " + " & ".join(str(v2[c]["n"]) for c, _ in cols) + r" \\",
-              r"\bottomrule", r"\end{tabular}", r"\end{table}"]
+              r"\bottomrule", r"\end{tabular}", r"\end{table*}"]
     return "\n".join(lines) + "\n"
 
 
 def tex_table_v5(v2: dict, v5: dict) -> str:
     """Calendar-day (UTC) alignment vs. 4 pm ET trading-day windows, plus the distributed-lag fit."""
     cal, nav, dl = v2["full"], v5, v5["distributed_lag"]
-    lines = [r"\begin{table}[htbp]\centering\small",
+    lines = [r"\begin{table*}[!t]\centering\small",
              r"\caption{BITB visibility under two time alignments. Left: on-chain flow on UTC calendar day $t+k$ "
              r"(Table~\ref{tab:g5c}). Right: on-chain flow in the trading-day window ending at 4 pm ET on trading "
              r"day $t+k$ (weekends and holidays roll into the next window). Each row is a separate regression on the "
@@ -280,7 +283,7 @@ def tex_table_v5(v2: dict, v5: dict) -> str:
         c = dl["coef"][x]
         lines.append(rf"{nm} & & & {c['b']:.3f} ({c['t']:.2f}) & \\")
     lines += [rf"Visibility share (sum) & & & {dl['share']:.3f} ({dl['share_t']:.2f}) & {dl['r2']:.3f} \\",
-              r"\bottomrule", r"\end{tabular}", r"\end{table}"]
+              r"\bottomrule", r"\end{tabular}", r"\end{table*}"]
     return "\n".join(lines) + "\n"
 
 

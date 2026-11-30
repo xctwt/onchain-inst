@@ -24,7 +24,7 @@ from pathlib import Path
 import numpy as np
 import polars as pl
 
-from onchain_inst.g5 import parse_farside
+from onchain_inst.g5 import load_farside
 from onchain_inst.g5.stats import ols_hac, oos_r2
 
 LEADS = [-1, 0, 1, 2]  # on-chain day relative to the ETF trade day
@@ -63,7 +63,7 @@ def load_daily(data_dir: Path) -> pl.DataFrame:
 
 def build_panel(data_dir: Path, onchain: list[str], flow: str = "total") -> pl.DataFrame:
     """One row per US trading day; `flow` is a Farside column (all funds, or one ticker)."""
-    flows = parse_farside((data_dir / "raw/farside/btc_all.html").read_text(encoding="utf8", errors="ignore"))
+    flows = load_farside(data_dir)
     daily = load_daily(data_dir)
     p = (flows.filter(pl.col("total") != 0).select("date", flow)  # exact 0 = US market holiday
          .join(daily, on="date", how="left")
@@ -213,7 +213,8 @@ def controls_note(controls: list[str], shown: list[str]) -> str:
 
 def tex_incremental(rows: list[tuple[str, dict]], show: list[str], label: str, caption: str) -> str:
     cols = "l" + "c" * len(rows)
-    lines = [r"\begin{table}[htbp]\centering\small", rf"\caption{{{caption}}}\label{{{label}}}",
+    env = "table*" if len(rows) > 2 else "table"  # wide tables span both IEEE columns
+    lines = [rf"\begin{{{env}}}[!t]\centering\small", rf"\caption{{{caption}}}\label{{{label}}}",
              rf"\begin{{tabular}}{{{cols}}}", r"\toprule",
              " & " + " & ".join(rf"\makecell{{{name}}}" for name, _ in rows) + r" \\", r"\midrule"]
     for v in show:  # coefficient, with its t-statistic on the row below
@@ -228,7 +229,7 @@ def tex_incremental(rows: list[tuple[str, dict]], show: list[str], label: str, c
                        ("placebo_p", "placebo $p$", "{:.3f}")):
         lines.append(nm + " & " + " & ".join(_fmt_p(r[key]) if key == "placebo_p" else f.format(r[key])
                                              for _, r in rows) + r" \\")
-    lines += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
+    lines += [r"\bottomrule", r"\end{tabular}", rf"\end{{{env}}}"]
     return "\n".join(lines) + "\n"
 
 
@@ -236,8 +237,8 @@ def tex_layer_c(c: dict) -> str:
     names = {"share_usd_10m_up": r"USD share of txs $\geq$\$10M", "share_usd_1m_10m": r"USD share, \$1M--10M",
              "log_n_10m_up": r"log count of txs $\geq$\$10M", "us_share_10m_up": r"US-session share of $\geq$\$10M USD",
              "round_share_10m_up": r"whole-BTC share of $\geq$\$10M txs"}
-    lines = [r"\begin{table}[htbp]\centering\small",
-             r"\caption{Layer C: Blockchair size buckets on extreme-flow and quiet ETF days. "
+    lines = [r"\begin{table*}[!t]\centering\small",
+             r"\caption{Transaction-level sample (Blockchair): large transactions on extreme-flow and quiet ETF days. "
              r"Group means; $p$-values from 5{,}000 label permutations.}\label{tab:g5-layer-c}",
              r"\begin{tabular}{llccccc}", r"\toprule",
              r"Day & Metric & Inflow & Outflow & Quiet & $p$ (big vs.\ quiet) & $p$ (in vs.\ out) \\", r"\midrule"]
@@ -249,7 +250,7 @@ def tex_layer_c(c: dict) -> str:
             v = r[m]
             lines.append(f" & {nm} & {v['inflow']:.3f} & {v['outflow']:.3f} & {v['quiet']:.3f} & "
                          f"{v['p_big_vs_quiet']:.3f} & {v['p_in_vs_out']:.3f}" + r" \\")
-    lines += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
+    lines += [r"\bottomrule", r"\end{tabular}", r"\end{table*}"]
     return "\n".join(lines) + "\n"
 
 
@@ -326,7 +327,7 @@ def main():
     (args.out_dir / "tab_g5_size.tex").write_text(tex_incremental(
         [("$|F_t|$ on size buckets\\\\Santiment window", res["B_size_abs"])],
         [*ABS_CONTROLS, *size_vars], "tab:g5-size",
-        r"Unsigned size-bucket test (the CRS analog). Absolute ETF flow $|F_t|$ on log USD transaction volume "
+        r"Size-bucket test (no buy or sell direction). Absolute ETF flow $|F_t|$ on log USD transaction volume "
         r"by transaction size (Santiment), days $t$ and $t+1$. "
         + controls_note(ABS_CONTROLS, [*ABS_CONTROLS]) +
         r" Newey--West (5 lags) $t$-statistics in parentheses."))

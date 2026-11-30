@@ -1,0 +1,53 @@
+\section{Discussion and Limitations}\label{sec:discussion}
+
+\subsection{What the results mean}
+
+The answer to the research question is yes: disclosed ETF flows leave a measurable trace on-chain, and the
+trace appears when the coins should move, on the day after the trade. The two tests also explain each
+other. In aggregate exchange data the ETF signal is small, roughly 80~BTC of ETF flow per 1{,}000~BTC
+leaving exchanges. This could mean that most ETF flow never touches the blockchain, because custodians
+settle it inside their own books, or that it does touch the chain but is drowned in other exchange
+movements. The BITB test separates the two: for that fund, practically every reported bitcoin appears in
+its custody addresses. The small aggregate slope is therefore a measurement problem, not invisibility.
+Exchange outflows mix ETF purchases with everything else that moves coins out of exchanges, and the
+labels that sort addresses into ``exchange'' and ``not exchange'' are incomplete. The missing-label
+experiment shows how directly label coverage drives what we can measure.
+
+The results also line up with the stock-market experience reviewed in Section~\ref{sec:related}. As
+there, an obvious size rule fails once checked against a disclosed record, while a proxy with the right
+direction works. On a blockchain, direction comes from address labels, so better labels are the main path
+to better on-chain measures of institutional activity. Compared with existing ETF studies, which relate
+flows only to prices \citep{oefele2025one,mazur2025etf,lim2026price}, we show that the same flows can
+be followed on-chain, with a predictable one-day settlement lag.
+
+\subsection{Limitations}
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{One fund for the direct test.} The custody evidence comes from BITB alone, a fund holding a
+    few percent of US spot-bitcoin ETF assets with a single custodian (Coinbase Custody). Funds with
+    several custodians, or Fidelity's FBTC with its own custodian, may behave differently.
+  \item \textbf{Unaudited labels.} Both sets of exchange labels (Coin Metrics and Santiment) are
+    proprietary and have not been independently checked. The aggregate results inherit their errors.
+  \item \textbf{Free-tier data.} Santiment's free tier covers only \gBSanN{} trading days, and the
+    transaction-level sample has just 24 event days, too few for controls, so it is descriptive only.
+  \item \textbf{Time alignment.} The aggregate test uses UTC calendar days, which cut across the funds'
+    4~pm New York trading day. For BITB, better alignment tightened the relationship, so the aggregate
+    signal may be understated.
+  \item \textbf{Price conversion.} Farside reports dollar flows, which we convert to bitcoin at a daily
+    reference price rather than each fund's own closing value. This adds some noise.
+  \item \textbf{Precision of placebo tests.} With 500 placebo runs, the smallest possible $p$-value is about
+    $1/500$; ``$p<0.002$'' means no run did as well, not that the probability is zero.
+  \item \textbf{Association, not cause.} All results are correlations between time series. We cannot say
+    who moves the coins; the pre-trade pattern in particular has more than one possible explanation.
+  \item \textbf{One asset, one market.} We study only Bitcoin and US spot ETFs; other chains and fund types
+    are untested.
+\end{itemize}
+
+\subsection{Future work}
+
+Three steps follow directly. First, apply the custody test to the other funds using commercial address
+labels \citep{arkham2024etf}, and measure how many of BITB's \gcNAddr{} published addresses those labels
+find: a direct check of their recall. Second, with full transaction data from a Bitcoin node, let a
+regression choose weights for flows by counterparty type and size, the full version of
+\citet{campbell2009caught}'s approach. Third, test whether the fitted measure also tracks a second
+disclosed record, such as quarterly 13F changes in ETF ownership.

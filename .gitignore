@@ -20,3 +20,5 @@ research/**/*.fls
 research/**/*.out
 research/**/*.toc
 research/**/*.synctex.gz
+!research/literature-review/generated/fig_*.pdf
+!data/snapshot/**/*.parquet
