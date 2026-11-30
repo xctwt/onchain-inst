@@ -1,0 +1,54 @@
+\section{Introduction}\label{sec:intro}
+
+A public blockchain records every transfer, so it is tempting to read the behavior of large investors
+straight from the chain. Industry dashboards track ``whale'' wallets, a policy report treats transfers
+above \$1M as institutional \citep{oecd2022institutionalisation}, and academic studies label traders as
+``sophisticated'' or ``informed'' from their size, activity or fees
+\citep{aquilina2024decentralised,capponi2026price}. Each of these rules is a guess. None of them has been
+checked against a record of what institutions actually did.
+
+Stock-market research faced the same problem before account-level data existed. Researchers guessed who
+traded from the size of each trade: small trades were individuals, large trades institutions. Tested on
+a sample in which the trader was known, such size cutoffs worked only partly \citep{lee2000inferring}.
+Tested against the holdings that institutions disclose every quarter, one common cutoff rule fit worse
+than simply predicting the average \citep{campbell2009caught}. The lesson is that an unchecked label can
+be badly wrong, and the only way to know is to compare it with a disclosed record.
+
+Since January 2024, Bitcoin has such a record. US spot-bitcoin ETFs are funds whose shares trade on the
+stock exchange and that hold real bitcoin. Every trading day each fund reports how many new shares it
+created or redeemed, which shows how much new money flowed into or out of it. The fund then buys or sells
+bitcoin and moves the coins in or out of its custody wallets. These daily flows are large, institutional
+in nature, and public, so they can serve as the ``ground truth'' that on-chain measures have lacked.
+
+\textbf{Gap.} No published study checks an on-chain measure of institutional activity against a
+disclosed, daily record of institutional flows (Section~\ref{sec:related}).
+
+\textbf{Research question.} \emph{Do the daily flows that US spot-bitcoin ETFs disclose leave a measurable
+trace in public blockchain data?} We split it into three sub-questions:
+\begin{enumerate}[label=\textbf{SQ\arabic*}, leftmargin=*, nosep]
+  \item Does bitcoin moving out of exchanges track daily ETF flows beyond what prices already explain,
+    and on which days?
+  \item Does transaction volume split only by size, the on-chain version of the stock-market size cutoff,
+    track ETF flows?
+  \item For a fund whose custody addresses are known, how much of its reported flow appears on-chain,
+    and when?
+\end{enumerate}
+
+\textbf{Contributions.}
+\begin{itemize}[leftmargin=*, nosep]
+  \item To our knowledge, the first direct test of on-chain data against disclosed ETF flows, built only
+    on free data, with a public repository that regenerates every number, table and figure.
+  \item Bitcoin leaving exchanges carries a small but robust ETF signal that peaks on the day after the
+    trade, when ETF purchases settle. Size buckets carry none: the \emph{direction} of a flow matters
+    more than its size.
+  \item For BITB, the whole reported flow appears in the fund's custody addresses, mostly on the next
+    trading day. Removing addresses from the label set lowers the measured share about one-for-one, so
+    the bottleneck is address labels, not hidden flows.
+  \item Coins tend to move \emph{onto} exchanges two days before the largest creation days and leave
+    after them, a pattern consistent with traders preparing inventory ahead of ETF orders.
+\end{itemize}
+
+Section~\ref{sec:related} explains how spot-bitcoin ETFs work and reviews related work.
+Section~\ref{sec:method} describes the data and tests, Section~\ref{sec:results} reports the results,
+Section~\ref{sec:discussion} discusses them and their limitations, and Section~\ref{sec:conclusion}
+concludes.
